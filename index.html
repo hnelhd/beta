@@ -1,7 +1,453 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Practice questions, spaced review and a study plan for the RACP Divisional Written Examination."><meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1318" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-title" content="Bank Beta"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="web.css"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>window.BANK_PLATFORM="web"</script></head><body>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":4,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"4da321b2b4f1"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":5,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"47e056179416"}</script>
+<script id="bank-beta">
+/* ================= the beta tools: only a beta page carries this script (app/beta/README.md) =================
+   tools/build.py puts it after the build stamp of a page stamped "beta"; tools/channel.py leaves it out of the build id
+   and drops it from every page it restamps, so the production page made from a beta has none of it. Three things:
+
+     1. Starting clean. A new beta starts with no progress and default settings, unless "Keep my progress between
+        betas" is on. What was here is SET ASIDE, never deleted (one step of Undo). Also "Reset now".
+     2. The test set. The bank's own extremes, picked when the beta was built (tools/betaset.py), and a few made-up
+        stress cases (cases.json). Nothing done in it is saved.
+     3. Sample states (states.json): a reader's progress, made up, loaded in one tap.
+
+   What keeps a real reader's progress safe, in order:
+     a. production has no copy of this code (channel.py; proved by tools/test_release.py and gate/work/betatools.js);
+     b. the three lines below: the stamp must say beta, and the address must not be production's;
+     c. storage this code has never seen is adopted, not reset (no "bt:seen" mark: nothing happens);
+     d. a reset moves this browser's data into one key ("bt:stash") and, on a Claude account, points the bank at a new
+        set of documents ("bt-<epoch>-progress", ...). It deletes nothing a reset could want back. */
+(function(){
+  "use strict";
+  var BUILD = window.BANK_BUILD || {};
+  var host = ""; try { host = String(location.hostname || "").toLowerCase(); } catch(e){}
+  var onWeb = window.BANK_PLATFORM === "web";
+  // never at production's addresses, whatever the stamp says; the web beta only at its own address or a local copy
+  var hostOk = host === "beta.hne.health" ? true : /(^|\.)hne\.health$/.test(host) ? false :
+    onWeb ? (host === "" || host === "localhost" || host === "127.0.0.1") : true;
+  if (BUILD.channel !== "beta" || !hostOk) return;
+
+  var P = {"css":"/* the beta tools (app/beta/tools.js puts this in a style element of its own; only a beta page has it) */\n.bt-strip{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px dashed var(--amber,#b7791f);border-radius:var(--r-md,12px);background:color-mix(in srgb,var(--amber,#b7791f) 8%,transparent)}\n.bt-strip p{flex:1 1 220px;min-width:0;margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}\n.bt-strip p b{font-weight:600}\n.bt-strip .bt-sub{display:block;color:var(--muted);font-size:12.5px}\n.bt-pill{flex:none;font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:var(--amber,#b7791f);color:#fff;white-space:nowrap}\n.bt-made .bt-pill{background:var(--bad,#b3261e)}\n.bt-done{align-items:center}\n.bt-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}\n.bt-list{margin-top:12px;font-size:13px;color:var(--muted)}\n.bt-list summary{cursor:pointer;color:var(--ink);font-weight:600;padding:7px 0}\n.bt-list ol{margin:6px 0 0;padding-left:22px;display:grid;gap:4px}\n.bt-list li.bt-m{color:var(--bad,#b3261e)}\n.bt-list .mono{font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;opacity:.8}\n.bt-status{margin-top:10px}\n.bt-menu .rds-row:first-child{border-top:0}\n.bt-menu .linkbtn{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}\n.bt-home{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:22px;border:1px dashed var(--amber,#b7791f);border-radius:var(--r-md,12px);padding:8px 8px 8px 14px}\n.bt-home p{flex:1 1 260px;min-width:0;margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}\n.bt-home p b{color:var(--ink);font-weight:600}\n.bt-home .btn{flex:none;min-height:40px;padding-block:8px}\n@media (max-width:640px){.bt-home .btn{min-height:44px}}\n.bt-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;border:1px dashed var(--amber,#b7791f);border-radius:var(--r-md,12px);background:color-mix(in srgb,var(--amber,#b7791f) 8%,transparent);padding:8px 8px 8px 16px}\n.bt-note p{flex:1 1 260px;min-width:0;margin:0;font-size:14.5px;line-height:1.4;color:var(--muted)}\n.bt-note p b{color:var(--ink);font-weight:600}\n.bt-note .btn{flex:none;min-height:40px;padding-block:8px}\n@media (max-width:640px){.bt-note{padding-left:14px}.bt-note .btn{min-height:44px}}\n.bt-states{display:grid;gap:8px;margin-top:4px}\n.bt-state{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r-md,12px);background:transparent;color:var(--ink);font:inherit;cursor:pointer;min-height:48px}\n.bt-state b{display:block;font-weight:600}\n.bt-state span{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}\n.bt-state:hover{border-color:var(--accent)}\n","set":[{"id":"stem-long","k":"rl24","why":"Tallest question: the longest stem (942 characters)","n":942},{"id":"stem-lines","k":"rl24","why":"Most lines in a stem (a laid-out list of results) (15 lines)","n":15},{"id":"stem-short","k":"b607","why":"Shortest question (23 characters)","n":23},{"id":"word-long","k":"b153","why":"Longest unbroken word in a stem (37 characters)","n":37},{"id":"opts-many","k":"b152","why":"Most answer options (8 options)","n":8},{"id":"opts-few","k":"h3001","why":"Fewest answer options (2 options)","n":2},{"id":"opt-long","k":"b352","why":"Longest single answer option (142 characters)","n":142},{"id":"opts-long","k":"b6052","why":"Longest answer options taken together (364 characters)","n":364},{"id":"opts-short","k":"h2836","why":"Shortest answer options taken together (4 characters)","n":4},{"id":"figs-many","k":"b319","why":"Most figures on one question (7 figures)","n":7},{"id":"fig-tall","k":"b1098","why":"Tallest figure for its width (2.8 times taller than wide)","n":2.8},{"id":"fig-wide","k":"b85b","why":"Widest figure for its height (6.4 times wider than tall)","n":6.4},{"id":"fig-official","k":"b319","why":"Official RACP figure beside the recalled one (7 figures)","n":7},{"id":"tags-many","k":"b965","why":"Most tags above a question (8 tags)","n":8},{"id":"sittings-many","k":"b200","why":"Recalled in the most sittings (5 sittings)","n":5},{"id":"points-many","k":"b183","why":"Most curriculum points on one question (5 points)","n":5},{"id":"brief-long","k":"b6017","why":"Longest brief explanation (608 characters)","n":608},{"id":"written-long","k":"h2909","why":"Longest written answer (3509 characters)","n":3509},{"id":"written-none","k":"h2301","why":"No written answer and the shortest brief explanation (189 characters)","n":189},{"id":"issue-long","k":"b936","why":"Longest issue note (320 characters)","n":320},{"id":"key-revised","k":"b317","why":"A corrected answer key, with the longest note (376 characters)","n":376},{"id":"released-recall","k":"b279","why":"Official RACP wording with the recalled version kept alongside (489 characters recalled)","n":489},{"id":"uncertain","k":"b317","why":"Answer marked uncertain, with the longest stem (193 characters)","n":193},{"id":"reconstructed","k":"b6008","why":"A reconstructed recall, with the longest stem (395 characters)","n":395}],"made":[{"id":"made-tall","why":"Made-up stress case: a stem three times taller than the tallest real one, with eight long options","s":{"repeat":45,"line":"Made-up line {n} of {N}: nothing here is real. It is long enough to wrap on a phone, so the card grows far taller than any question in the bank."},"o":{"repeat":8,"text":"Made-up option {n}: long enough to wrap onto a second and a third line on a phone, so every row grows tall and the letters must stay beside the first line"},"a":2,"x":"Made-up stress case: there is no real answer. Option C is marked right so the explanation, the marks and the bars can be checked under a very tall card."},{"id":"made-unbroken","why":"Made-up stress case: text with nowhere to break (a 240-character word, a long address)","s":"Made-up stress case. One word with no spaces: PneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumonoPneumono and one address: https://example.org/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/a-very-long-path/end. Nothing should push the card wider than the screen.","o":["Short","UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken","https://example.org/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/segment/","A normal option of ordinary length"],"a":3,"x":"Made-up stress case: there is no real answer. UnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakableUnbreakable"},{"id":"made-symbols","why":"Made-up stress case: symbols, markup characters, other scripts and emoji","s":"Made-up stress case. Markup that must show as text: \u003cb>not bold\u003c/b> & \u003cscript>alert(1)\u003c/script> \"quoted\" 'single' &amp; &lt;.\nUnits and signs: ≥ 7.35, ≤ 45 mmHg, 10⁹/L, µmol/L, ± 2 SD, ½, °C, →, ×, ÷, −, –, —.\nOther scripts: 日本語のテキスト, 中文文本, 한국어, Ελληνικά, العربية من اليمين إلى اليسار, עברית, हिन्दी.\nEmoji: 🫀🧠🦴 👩🏽‍⚕️ 🇦🇺. Combining marks: é ñ ǘ Z̷a̷l̷g̷o̷.","o":["\u003ci>italic?\u003c/i> &nbsp; no","≥ 10⁹/L 🧪","العربية","日本語 · 中文 · 한국어","'; DROP TABLE answers; --"],"a":0,"x":"Made-up stress case: there is no real answer. \u003cb>This must not be bold\u003c/b> & this ampersand must show once."},{"id":"made-figures","why":"Made-up stress case: twelve figures on one question","s":"Made-up stress case. Twelve real figures borrowed from the bank sit under this stem: more than any real question has. They should load, keep their shapes and open when tapped.","o":["First","Second","Third","Fourth"],"a":1,"figs":12,"x":"Made-up stress case: there is no real answer."},{"id":"made-tiny","why":"Made-up stress case: the least a question can be (one character, two one-letter options)","s":"?","o":["Y","N"],"a":0,"x":"."},{"id":"made-list","why":"Made-up stress case: a list of eighteen results, one to a line, each long enough to wrap","s":"Made-up stress case. Eighteen made-up results, one to a line (the bank keeps a stem's line breaks, not its spacing):\nMade-up analyte 01: 3.7 units (reference range 1.0 to 4.0), was 3.1 a week ago and 2.9 a month ago\nMade-up analyte 02: 7.4 units (reference range 2.0 to 8.0), was 6.2 a week ago and 5.8 a month ago\nMade-up analyte 03: 11.1 units (reference range 3.0 to 12.0) HIGH, was 9.3 a week ago and 8.7 a month ago\nMade-up analyte 04: 14.8 units (reference range 4.0 to 16.0), was 12.4 a week ago and 11.6 a month ago\nMade-up analyte 05: 18.5 units (reference range 5.0 to 20.0), was 15.5 a week ago and 14.5 a month ago\nMade-up analyte 06: 22.2 units (reference range 6.0 to 24.0) HIGH, was 18.6 a week ago and 17.4 a month ago\nMade-up analyte 07: 25.9 units (reference range 7.0 to 28.0), was 21.7 a week ago and 20.3 a month ago\nMade-up analyte 08: 29.6 units (reference range 8.0 to 32.0), was 24.8 a week ago and 23.2 a month ago\nMade-up analyte 09: 33.3 units (reference range 9.0 to 36.0) HIGH, was 27.9 a week ago and 26.1 a month ago\nMade-up analyte 10: 37.0 units (reference range 10.0 to 40.0), was 31.0 a week ago and 29.0 a month ago\nMade-up analyte 11: 40.7 units (reference range 11.0 to 44.0), was 34.1 a week ago and 31.9 a month ago\nMade-up analyte 12: 44.4 units (reference range 12.0 to 48.0) HIGH, was 37.2 a week ago and 34.8 a month ago\nMade-up analyte 13: 48.1 units (reference range 13.0 to 52.0), was 40.3 a week ago and 37.7 a month ago\nMade-up analyte 14: 51.8 units (reference range 14.0 to 56.0), was 43.4 a week ago and 40.6 a month ago\nMade-up analyte 15: 55.5 units (reference range 15.0 to 60.0) HIGH, was 46.5 a week ago and 43.5 a month ago\nMade-up analyte 16: 59.2 units (reference range 16.0 to 64.0), was 49.6 a week ago and 46.4 a month ago\nMade-up analyte 17: 62.9 units (reference range 17.0 to 68.0), was 52.7 a week ago and 49.3 a month ago\nMade-up analyte 18: 66.6 units (reference range 18.0 to 72.0) HIGH, was 55.8 a week ago and 52.2 a month ago\nWhich made-up option is marked right?","o":{"repeat":5,"text":"Made-up option {n}"},"a":4,"x":"Made-up stress case: there is no real answer."},{"id":"made-tags","why":"Made-up stress case: every tag at once (all sittings, twelve curriculum points, reconstructed, uncertain, an issue note)","s":"Made-up stress case. This question claims every sitting and a dozen curriculum points, so the rows of tags above and below it are as long as they can be.","o":["1","10","100","1,000","10,000"],"a":2,"sets":"all","cp":12,"rec":1,"conf":"low","iss":"Made-up issue note, long enough to wrap: this note has nothing to say and says it at length. this note has nothing to say and says it at length. this note has nothing to say and says it at length. this note has nothing to say and says it at length. this note has nothing to say and says it at length. this note has nothing to say and says it at length. ","x":"Made-up stress case: there is no real answer. The options are a number scale, so they stay in order."}],"states":[]};   // { css, set: [{id, k, why, n}], made: [...], states: [...] }, put in by tools/build.py
+  var LABEL = String(BUILD.version || "") + "-beta." + (+BUILD.beta || 0);
+  var K = { seen: "bt:seen", keep: "bt:keep", kt: "bt:keept", epoch: "bt:epoch", stash: "bt:stash", note: "bt:note", fake: "bt:fake" };
+  var CTRL = "beta-tools";   // the one document, in the reader's own folder of the account store, that every device of theirs reads
+  var S = { label: LABEL, first: false, reset: false, kept: false, blocked: false, acct: "none" };   // what happened on this load (tests read it)
+
+  // ---- this browser's storage. Without it there are no marks to go by, so nothing is ever reset. ----
+  var ls = null; try { ls = window.localStorage; ls.getItem(K.seen); } catch(e){ ls = null; }
+  function get(k){ try { return ls ? ls.getItem(k) : null; } catch(e){ return null; } }
+  function put(k, v){ try { ls.setItem(k, String(v)); return true; } catch(e){ return false; } }
+  function del(k){ try { ls.removeItem(k); } catch(e){} }
+  function own(k){ return typeof k === "string" && k.indexOf("bt:") === 0; }
+  function json(s){ try { return JSON.parse(s); } catch(e){ return null; } }
+  function localData(){ var o = {}; try { for (var i = 0; i < ls.length; i++){ var k = ls.key(i); if (!own(k)) o[k] = ls.getItem(k); } } catch(e){} return o; }
+  function stash(){ var s = json(get(K.stash)); return s && typeof s === "object" && s.data && typeof s.data === "object" ? s : null; }
+  function keepOn(){ return get(K.keep) === "1"; }
+  function epochNow(){ return get(K.epoch) || ""; }
+
+  // 1.1.0-beta.4 comes before 1.1.0-beta.5 and 1.2.0-beta.0; anything unreadable is never "newer" (so never a reset)
+  function ver(l){ var m = /^(\d+)\.(\d+)\.(\d+)-beta\.(\d+)$/.exec(String(l || "")); return m ? [+m[1], +m[2], +m[3], +m[4]] : null; }
+  function newer(a, b){ var x = ver(a), y = ver(b); if (!x || !y) return false; for (var i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; }
+  // every device that starts the same beta clean by itself arrives at the same name, so they agree without talking
+  function autoEpoch(l){ return "a" + String(l).replace(/[^A-Za-z0-9.]/g, "_"); }
+  function manualEpoch(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  // Is anything of the reader's own in this data? A clean start nobody has answered in, or a sample state, is not.
+  function worth(data){
+    if (get(K.fake) === "1") return false;
+    var p = json(data["racp-bank"]); if (!p || typeof p !== "object") return false;
+    return ["ans", "srs", "keys", "nt", "papers", "flag", "cur"].some(function(f){ return p[f] && typeof p[f] === "object" && Object.keys(p[f]).length > 0; });
+  }
+  // Set aside everything this browser holds for the bank (all keys but the tools' own) into one key, then clear it.
+  // False, and nothing cleared, if the copy could not be written: a reset never destroys the only copy. And what is
+  // already set aside is only replaced by something of the reader's own: resetting an untouched clean start, or a
+  // sample state, leaves the earlier progress set aside.
+  function setAside(why, nextEpoch){
+    if (!ls) return false;
+    var data = localData();
+    if (!(stash() && !worth(data))){
+      var rec = JSON.stringify({ at: Date.now(), label: get(K.seen) || LABEL, why: why, epoch: epochNow(), data: data });
+      if (!put(K.stash, rec)) return false;
+      if (get(K.stash) !== rec) return false;
+    }
+    del(K.fake);
+    Object.keys(data).forEach(del);
+    try { for (var i = sessionStorage.length - 1; i >= 0; i--){ var k = sessionStorage.key(i); if (!own(k)) sessionStorage.removeItem(k); } } catch(e){}
+    put(K.epoch, nextEpoch);
+    return true;
+  }
+  // Undo: what is here now and what was set aside change places (so Undo can itself be undone)
+  function swapStash(){
+    var st = stash(); if (!st || !ls) return false;
+    var cur = localData(), rec = JSON.stringify({ at: Date.now(), label: LABEL, why: "undo", epoch: epochNow(), data: cur, fake: get(K.fake) === "1" ? 1 : 0 });
+    Object.keys(cur).forEach(del);
+    for (var k in st.data) if (!own(k) && typeof st.data[k] === "string") put(k, st.data[k]);
+    put(K.epoch, st.epoch || ""); if (!st.epoch) del(K.epoch);
+    if (st.fake) put(K.fake, "1"); else del(K.fake);
+    if (!put(K.stash, rec)) del(K.stash);
+    return true;
+  }
+  function note(o){ put(K.note, JSON.stringify(o)); }
+  // Put this browser's small device-only keys back as they were when the test set opened (a milestone it showed, a
+  // cached explanation). Progress itself ("racp-bank") is left alone: nothing writes it while the set is open.
+  function restoreLocal(data){
+    var cur = localData();
+    Object.keys(cur).forEach(function(k){ if (k !== "racp-bank" && !(k in data)) del(k); });
+    for (var k in data) if (k !== "racp-bank" && typeof data[k] === "string" && cur[k] !== data[k]) put(k, data[k]);
+  }
+
+  // ---- 1. on load, before the bank reads anything: is this a new beta for this browser? ----
+  try {
+    if (ls){
+      var left = json(get("bt:sand"));   // the page was closed with the test set open: finish putting things back
+      if (left && typeof left === "object") restoreLocal(left);
+      del("bt:sand");
+      var seen = get(K.seen);
+      if (!seen){ put(K.seen, LABEL); S.first = true; }                       // never seen: adopt what is here, reset nothing
+      else if (seen !== LABEL && newer(LABEL, seen)){
+        if (keepOn()){ put(K.seen, LABEL); S.kept = true; S.from = seen; }
+        else if (setAside("new", autoEpoch(LABEL))){ put(K.seen, LABEL); S.reset = true; S.from = seen; note({ t: "new", from: seen, at: Date.now() }); }
+        else S.blocked = true;                                                 // storage full: nothing was cleared; it tries again next time
+      }
+    }
+  } catch(e){}
+
+  // ---- nothing is saved while a reset is under way or the test set is open ----
+  var hold = 0, save0 = null, flush0 = null;
+  function guardSaves(){
+    if (save0 || typeof window.save !== "function" || typeof window.flush !== "function") return !!save0;
+    save0 = window.save; flush0 = window.flush;
+    window.save = function(){ if (hold){ try { planVer++; } catch(e){} return; } return save0.apply(this, arguments); };
+    window.flush = function(){ if (hold) return Promise.resolve(); return flush0.apply(this, arguments); };
+    if (typeof window.wnSave === "function"){ var wn0 = window.wnSave; window.wnSave = function(){ if (hold) return; return wn0.apply(this, arguments); }; }
+    return true;
+  }
+  function reloadOnce(){
+    try { var L = (json(sessionStorage.getItem("bt:rl")) || []).filter(function(t){ return Date.now() - t < 30000; });
+      if (L.length >= 2) return false; L.push(Date.now()); sessionStorage.setItem("bt:rl", JSON.stringify(L)); } catch(e){ return false; }
+    try { location.reload(); return true; } catch(e){ return false; }
+  }
+
+  // ---- another tab of this browser reset, or undid a reset: this one stops saving (its copy is the old one, and one
+  //      save would write it back) and starts again from what is stored now ----
+  var stale = false;
+  try { window.addEventListener("storage", function(e){
+    if (stale || !ls || e.storageArea !== ls || (e.key !== K.epoch && e.key !== K.stash)) return;
+    stale = true; S.stale = true; guardSaves(); hold++;
+    var go = function(){ try { location.reload(); } catch(e2){} };
+    if (document.visibilityState !== "hidden") setTimeout(go, 400);
+    else document.addEventListener("visibilitychange", function(){ if (document.visibilityState !== "hidden") go(); });
+  }); } catch(e){}
+
+  // ---- the account store (the claude.ai beta only). The bank asks where this reader's documents are; a beta that
+  //      started clean answers with a set of its own, named after the "epoch" all the reader's devices agree on in one
+  //      small document. Nothing is deleted from the set left behind, so Undo can go back to it. ----
+  var acct = { db: null, base: "", C: null };
+  function nsOf(base, ep){ return ep ? base + "bt-" + ep + "-" : base; }
+  function ctrlDoc(ep, label, prev, keep, kt){ return { epoch: ep, label: label, prev: prev == null ? null : prev, keep: keep ? 1 : 0, kt: kt || 0, t: Date.now() }; }
+  window.BANK_STORE_NS = async function(db, base){
+    acct.db = db; acct.base = base;
+    var local = epochNow();
+    if (!ls) return base;
+    var C = null, ok = false;
+    try { var s = await db.doc(base + CTRL).get(); ok = true; if (s && s.exists){ var d = s.data(); if (d && typeof d.epoch === "string") C = JSON.parse(JSON.stringify(d)); } } catch(e){}
+    if (!ok){ S.acct = "unreachable"; return nsOf(base, local); }
+    var keepL = keepOn(), ktL = +get(K.kt) || 0, keep, kt, want, next, before = C ? C.epoch : null;
+    if (!C){   // the account has not met the tools: it takes this device's state as it is
+      keep = keepL; kt = ktL; want = local; next = ctrlDoc(want, LABEL, null, keep, kt);
+    } else {
+      if ((+C.kt || 0) >= ktL){ keep = !!C.keep; kt = +C.kt || 0; } else { keep = keepL; kt = ktL; }   // one switch for the account: the later choice
+      want = C.epoch; next = null;
+      if (newer(LABEL, C.label)){
+        if (keep) next = ctrlDoc(C.epoch, LABEL, C.prev, keep, kt);                    // kept: the same progress, now this beta's
+        else { want = autoEpoch(LABEL); next = ctrlDoc(want, LABEL, C.epoch, keep, kt); }   // a new beta: a clean set
+      } else if (keep !== !!C.keep || kt !== (+C.kt || 0)) next = ctrlDoc(C.epoch, C.label, C.prev, keep, kt);
+    }
+    if (next){ try { await db.doc(base + CTRL).set(next); C = next; S.acct = "written"; } catch(e){ S.acct = "unwritable"; if (!C) C = next; } }
+    else S.acct = "read";
+    acct.C = C;
+    put(K.keep, keep ? "1" : "0"); put(K.kt, kt);
+    var st = stash();
+    // This browser started clean a moment ago, and the account is on the very set it put aside (progress is kept
+    // there, or another device kept this beta): put it back.
+    var back = S.reset && !!st && (st.epoch || "") === want;
+    if (S.reset && !back){ if (want) put(K.epoch, want); else del(K.epoch); }   // clean already: just join the account's set (never set aside twice in one load)
+    else if (back || local !== want){
+      // this browser's copy belongs to another set than the account is on (another device reset, or kept, since)
+      guardSaves(); hold++;
+      var moved = false;
+      if (back){ del(K.note); moved = swapStash(); if (moved) del(K.stash); }
+      else { moved = setAside("account", want); if (moved) note({ t: "account", at: Date.now() }); }
+      if (!moved){ hold--; S.acct = "behind"; return nsOf(base, local); }       // could not move (storage full): stay where this copy belongs
+      if (!want) del(K.epoch);
+      S.acct = "moved";
+      if (reloadOnce()) return new Promise(function(){});                       // the page starts again; this one saves nothing more
+      // could not reload (it has reloaded twice in half a minute already): carry on from what this browser now holds
+      try { prog = freshProg(); loadLocal(); } catch(e){}
+      try { var old = document.querySelector("#v-today .bt-note"); if (old) old.remove(); ORD = {}; planVer++; render(); } catch(e){}
+      hold--;
+    }
+    if (before !== null && before !== want){ st = stash(); tidyLater(db, base, [want, before].concat(st ? [st.epoch || ""] : [])); }
+    return nsOf(base, want);
+  };
+  // sets of documents older than the one before this are removed, so the reader's folder does not fill up. Only
+  // documents this code named ("bt-<epoch>-...") are ever touched: never the bank's own, never the control document.
+  async function tidy(db, base, keepEps){
+    var n = 0;
+    try { var snap = await db.collection(base.replace(/\/$/, "")).get();
+      for (var i = 0; i < (snap.docs || []).length && n < 80; i++){ var id = snap.docs[i].id, m = /^bt-([^-]+)-./.exec(id || "");
+        if (m && keepEps.indexOf(m[1]) < 0){ try { await db.doc(base + id).delete(); n++; } catch(e){} } }
+    } catch(e){}
+    return n;
+  }
+  function tidyLater(db, base, keepEps){ setTimeout(function(){ tidy(db, base, keepEps); }, 8000); }
+
+  // Start the page again, after a reset or an Undo asked for in the menu. On the site, a dialog that closes takes its
+  // entry off the browser's history with a Back (app/js/design/40-back.js), and a Back in flight cancels a reload that
+  // was asked for just before it: the storage would be reset and the page left standing, showing the old progress. So
+  // the reload waits until that Back has gone, and asks again if the page is somehow still here. Nothing is saved in
+  // the meantime (the caller holds saving).
+  function restart(){
+    var t0 = Date.now(), go = function(){ try { location.reload(); } catch(e){} };
+    (function wait(){
+      var armed = false; try { armed = !!(window.RD && RD.backArmed && RD.backArmed()); } catch(e){}
+      if (armed && Date.now() - t0 < 1200) return setTimeout(wait, 40);
+      setTimeout(go, 250); setTimeout(go, 4000); setTimeout(go, 9000);   // the later two only run if the page is still here
+    })();
+  }
+
+  // ---- Reset now, a sample state, Undo: one way through. The account's document changes first; only then this
+  //      browser's copy is set aside; then the page starts again. ----
+  async function startAgain(why, fill){
+    if (!ls){ say("This browser keeps no storage, so there is nothing to reset."); return false; }
+    guardSaves(); hold++;
+    var id = manualEpoch(), prev = epochNow(), was = acct.C;
+    if (acct.db){
+      try { await acct.db.doc(acct.base + CTRL).set(ctrlDoc(id, LABEL, prev, keepOn(), +get(K.kt) || 0)); }
+      catch(e){ hold--; say("Could not reach your account, so nothing was changed."); return false; }
+    }
+    if (!setAside(why, id)){
+      if (acct.db && was){ try { await acct.db.doc(acct.base + CTRL).set(was); } catch(e){} }
+      hold--; say("This browser's storage is full, so nothing was changed."); return false;
+    }
+    try { if (fill) fill(); } catch(e){}
+    note({ t: why, at: Date.now() });
+    restart();
+    return true;
+  }
+  async function undo(){
+    var st = stash(); if (!st){ say("Nothing has been set aside."); return false; }
+    guardSaves(); hold++;
+    if (acct.db){
+      try { await acct.db.doc(acct.base + CTRL).set(ctrlDoc(st.epoch || "", LABEL, epochNow(), keepOn(), +get(K.kt) || 0)); }
+      catch(e){ hold--; say("Could not reach your account, so nothing was changed."); return false; }
+    }
+    swapStash(); note({ t: "undo", at: Date.now() });
+    restart();
+    return true;
+  }
+  function setKeep(v){
+    var kt = Date.now(); put(K.keep, v ? "1" : "0"); put(K.kt, kt);
+    if (acct.db && acct.C){ var C = acct.C, next = ctrlDoc(C.epoch, C.label, C.prev, v, kt); acct.C = next; acct.db.doc(acct.base + CTRL).set(next).catch(function(){}); }
+  }
+  function say(m){ try { toast(m); } catch(e){} }
+
+  var BT = window.BT = { S: S, label: LABEL, keep: keepOn, setKeep: setKeep, reset: function(){ return startAgain("manual"); }, undo: undo, stash: stash, epoch: epochNow, acct: acct,
+    tidy: function(keepEps){ return tidy(acct.db, acct.base, keepEps); }, autoEpoch: autoEpoch, newer: newer };
+
+  // =====================================================================================================
+  // Everything below needs the bank itself, so it waits until the page's own script has run.
+  // =====================================================================================================
+  function late(){
+    var RDx = window.RD, X = RDx && RDx.x;
+    if (!X || typeof startSession !== "function") return;
+    guardSaves();
+    var mk = RDx.mk, escT = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    try { var css = document.createElement("style"); css.id = "bank-beta-css"; css.textContent = P.css || ""; document.head.appendChild(css); } catch(e){}
+    document.documentElement.classList.add("bt-on");
+
+    // ---- 2. the test set ----
+    var sand = null;   // while the test set is open: a copy of progress to put back, and the made-up questions to take out
+    var opening = false;   // true only while startSet is starting its session (the session is not marked as the set's yet)
+    function fill(spec, n){ return typeof spec === "string" ? spec : (spec && spec.line ? Array.from({ length: spec.repeat || 1 }, function(_, j){ return spec.line.replace(/\{n\}/g, j + 1).replace(/\{N\}/g, spec.repeat || 1); }).join(spec.join == null ? "\n" : spec.join) : ""); }
+    function borrow(){   // real things for a made-up question to sit among: a topic, a system, sittings, curriculum points, figures
+      var q0 = Q.find(function(q){ return q.a >= 0 && !isPh(q) && q.t && q.cp && q.cp.length; }) || Q[0];
+      var figs = []; try { figs = Object.keys(DATA.imgd || {}); } catch(e){}
+      var cps = []; Q.forEach(function(q){ if (!isPh(q)) (q.cp || []).forEach(function(c){ if (cps.length < 40 && cps.indexOf(c) < 0) cps.push(c); }); });
+      return { q0: q0, figs: figs, cps: cps };
+    }
+    function madeQ(m, id, B){
+      var o = Array.isArray(m.o) ? m.o.slice() : Array.from({ length: (m.o && m.o.repeat) || 4 }, function(_, j){ return m.o.text.replace(/\{n\}/g, j + 1); });
+      var img = m.figs ? B.figs.slice(0, m.figs) : undefined;
+      var q = { i: id, k: "~" + m.id, s: fill(m.s), o: o, a: Math.min(m.a || 0, o.length - 1), x: m.x || "Made-up stress case: there is no real answer.", t: B.q0.t, sys: B.q0.sys,
+        sets: m.sets === "all" ? DATA.order.slice() : DATA.order.slice(0, m.sets || 1), pp: [], cp: B.cps.slice(0, m.cp || 0) };
+      if (img && img.length) q.img = img.length === 1 ? img[0] : img;
+      if (m.rec) q.rec = 1; if (m.conf) q.conf = m.conf; if (m.iss) q.iss = fill(m.iss);
+      return q;
+    }
+    function setItems(){
+      var list = [], by = {}, B = borrow();
+      (P.set || []).forEach(function(c){ var i = KI[c.k], q = Q[i]; if (!q || i < 0 || q.a < 0 || isPh(q)) return;
+        if (by[c.k]) by[c.k].why.push(c.why); else list.push(by[c.k] = { id: i, k: c.k, why: [c.why], made: false }); });
+      (P.made || []).forEach(function(m, j){ var id = -(1001 + j); list.push({ id: id, k: "~" + m.id, why: [m.why], made: true, q: madeQ(m, id, B) }); });
+      return list;
+    }
+    // the set's own session: every question in it is one of the set's (so "Redo the ones I missed" stays inside it)
+    var mine = function(){ try { if (!sand || !session || !session.ids || !session.ids.length || !session.ids.every(function(i){ return sand.by[i]; })) return false;
+      if (!session.bt) session.bt = { kind: "set" }; return true; } catch(e){ return false; } };
+    function sandOn(items){
+      if (sand) sandOff(true);
+      hold++; sand = { snap: JSON.stringify(prog), local: localData(), items: items || [], by: {}, sess: null };
+      try { if (session && !session.bt) sand.sess = session; } catch(e){}   // a session left open comes back when the set is left
+      put("bt:sand", JSON.stringify(sand.local));   // should the page close first, the next load puts these back
+      sand.items.forEach(function(it){ sand.by[it.id] = it; if (it.made){ Q[it.id] = it.q; KI[it.q.k] = it.id; } });
+      document.documentElement.classList.add("bt-sand");
+    }
+    function sandOff(quiet){
+      if (!sand) return;
+      var s = sand; sand = null;
+      try { if (session && session.bt){ session = null; if (clock){ clearInterval(clock); clock = null; } }
+        else if (session && session.ids) session.ids = session.ids.filter(function(i){ return i >= 0; }); } catch(e){}
+      try { if (!session && s.sess){ session = s.sess; if (session.limit && !clock) clock = setInterval(tick, 1000); } } catch(e){}
+      s.items.forEach(function(it){ if (it.made){ delete Q[it.id]; delete KI[it.q.k]; } });
+      try { prog = JSON.parse(s.snap); } catch(e){}
+      try { ORD = {}; planVer++; lastRec = null; } catch(e){}
+      try { for (var wk in WN) if (wk.charAt(0) === "~") delete WN[wk]; } catch(e){}
+      restoreLocal(s.local); del("bt:sand");
+      hold = Math.max(0, hold - 1);
+      document.documentElement.classList.remove("bt-sand");
+      if (!quiet){ try { render(); } catch(e){} }
+    }
+    function startSet(mode){
+      var items = setItems(); if (!items.length){ say("The test set is empty in this build."); return; }
+      sandOn(items); opening = true;
+      var ids = items.map(function(it){ return it.id; });
+      try {
+        startSession(ids, { len: ids.length, mode: mode === "exam" ? "exam" : "practice", shuffle: false, priority: false, limit: mode === "exam" ? ids.length * 90 : 0 });
+      } finally { opening = false; }
+      if (!mine()){ sandOff(); return; }
+      show("practice");
+    }
+    // leaving the test set ends it, before the next view is drawn from progress
+    RDx.wrap("show", function(v){ if (sand && !opening && v !== "practice") sandOff(true); }, null);
+    RDx.on("rendered", function(name){
+      if (!sand || opening) return;
+      // the test set lives in the Practice view and nowhere else: anything other than its own session there ends it
+      if (!mine() || view !== "practice"){ sandOff(true); setTimeout(function(){ try { render(); } catch(e){} }, 0); return; }
+      if (name !== "renderPractice") return;
+      var root = document.getElementById("v-practice"); if (!root || root.querySelector(".bt-strip")) return;
+      var done = session.pos >= session.ids.length, it = done ? null : sand.by[session.ids[session.pos]];
+      var strip = mk("div", "bt-strip" + (it && it.made ? " bt-made" : "") + (done ? " bt-done" : ""));
+      if (done){
+        strip.innerHTML = '<span class="bt-pill">Test set</span><p><b>Finished.</b> Nothing you did here was saved. Leave, and the bank is as it was.</p>';
+        var again = mk("button", "btn ghost", "Run it again"); again.type = "button"; again.addEventListener("click", function(){ startSet(session.mode); });
+        var out = mk("button", "btn ghost", "Leave the test set"); out.type = "button"; out.addEventListener("click", function(){ show("today"); });
+        strip.append(again, out);
+      } else if (it){
+        strip.innerHTML = '<span class="bt-pill">' + (it.made ? "Made-up case" : "Test set") + "</span><p><b>" + escT(it.why.join(" · ")) + "</b>" +
+          '<span class="bt-sub">' + (it.made ? "Not a real question: it is here to stress the layout. " : "Question " + escT(it.k) + ". ") + "Nothing here is saved.</span></p>";
+        if (it.made) root.querySelectorAll(".rptbtn").forEach(function(b){ b.remove(); });   // nothing to report about a made-up question
+      } else return;
+      var card = root.querySelector(".card");   // inside the card, so the bars above and below it are where they always are
+      if (card) card.prepend(strip); else root.prepend(strip);
+    });
+
+    // ---- the tester menu ----
+    var when = function(t){ try { return new Date(t).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch(e){ return ""; } };
+    function statusLine(){
+      var st = stash();
+      if (S.blocked) return "A new beta arrived, but this browser's storage is too full to set the old progress aside, so nothing was reset.";
+      if (S.acct === "behind") return "Your account has moved to a clean start, but this browser's storage is too full to follow. Free some space and reload.";
+      if (st && st.why === "undo") return "Undone on " + when(st.at) + ": the progress from before the last reset is back. Undo again to return to the clean start.";
+      if (st) return "Started clean. What was here" + (st.label && st.label !== LABEL ? " from " + st.label : "") + " was set aside on " + when(st.at) + ", and Undo brings it back.";
+      if (keepOn()) return "Nothing is reset while the switch above is on.";
+      return "Nothing has been reset yet. The first beta with these tools leaves what it finds alone; the next new beta starts clean.";
+    }
+    var menu = null;
+    function openMenu(focus){
+      if (menu && menu.el.isConnected) return;
+      var built = ""; try { built = new Date(BUILD.built + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); } catch(e){}
+      var st = menu = X.stage({ title: "Beta testing", sub: LABEL + (built ? " · built " + built : "") + " · only the beta has these tools", icon: "flag", color: "var(--amber)", cls: "bt-menu", narrow: true });
+      var G = RDx.sx.group, items = setItems(), real = items.filter(function(i){ return !i.made; }).length, made = items.length - real;
+      // the test set
+      var g1 = G("Test set", real + " questions picked for their extremes when this beta was built (the tallest, the most figures, the longest options and so on)" +
+        (made ? ", then " + made + " made-up stress cases, clearly labelled" : "") + ". Nothing you do in it is saved, and leaving it puts the bank back as it was.", "Test set");
+      var row = mk("div", "bt-row");
+      var go = mk("button", "btn accent", "Start the test set"); go.type = "button"; go.dataset.bt = "set"; go.addEventListener("click", function(){ st.close(); startSet("practice"); });
+      var ex = mk("button", "btn ghost", "As a timed exam"); ex.type = "button"; ex.dataset.bt = "set-exam"; ex.addEventListener("click", function(){ st.close(); startSet("exam"); });
+      row.append(go, ex); g1.body.appendChild(row);
+      var det = mk("details", "bt-list"); det.innerHTML = "<summary>What is in it</summary><ol>" + items.map(function(it){ return "<li" + (it.made ? ' class="bt-m"' : "") + ">" + escT(it.why.join(" · ")) + (it.made ? "" : ' <span class="mono">' + escT(it.k) + "</span>") + "</li>"; }).join("") + "</ol>";
+      g1.body.appendChild(det);
+      // starting clean
+      var g2 = G("Starting clean", "A new beta starts with no progress and default settings, so you see what a new reader sees. What was here is set aside, not deleted. " +
+        (onWeb ? "Your real bank at hne.health is separate and is never touched." : "Your real bank is separate and is never touched."), "Reset");
+      g2.body.appendChild(RDx.sx.switchRow("Keep my progress between betas", "Off: each new beta starts clean. On: nothing is reset when a new beta arrives. This switch is the only thing that outlasts a reset.", keepOn(), function(v){ setKeep(v); line.textContent = statusLine(); }, "Keep"));
+      var line = mk("p", "rds-foot bt-status"); line.textContent = statusLine(); g2.body.appendChild(line);
+      var row2 = mk("div", "bt-row");
+      var rs = mk("button", "btn rds-danger", "Reset now…"); rs.type = "button"; rs.dataset.bt = "reset";
+      rs.addEventListener("click", function(){ askConfirm("Start this beta clean? Every answer, note and setting on this beta is set aside, and Undo brings it back. Your real bank is not touched.", "Reset now", function(){ st.close(); startAgain("manual"); }); });
+      row2.appendChild(rs);
+      if (stash()){ var un = mk("button", "btn ghost", "Undo the last reset"); un.type = "button"; un.dataset.bt = "undo";
+        un.addEventListener("click", function(){ askConfirm("Bring back what was here before the last reset? What is here now is set aside in its place.", "Undo the reset", function(){ st.close(); undo(); }); }); row2.appendChild(un); }
+      g2.body.appendChild(row2);
+      st.body.append(g1.el, g2.el);
+      // sample states (states.json)
+      if ((P.states || []).length && BT.states){ st.body.appendChild(BT.states(st, G)); }
+      var foot = mk("p", "rds-foot"); foot.innerHTML = 'These tools are part of the beta only: a deploy takes them out. <button type="button" class="linkbtn" data-bt="about">About this build</button>';
+      foot.querySelector("button").addEventListener("click", function(){ st.close(); try { RDx.openSettings("data", { find: "About" }); } catch(e){} });
+      st.body.appendChild(foot);
+      if (focus){ var f = st.el.querySelector('[data-find="' + focus + '"]'); if (f) try { f.scrollIntoView({ block: "start" }); } catch(e){} }
+    }
+    BT.open = openMenu; BT.startSet = startSet; BT.items = setItems; BT.sandbox = function(){ return !!sand; };
+    BT.sandOn = sandOn; BT.sandOff = sandOff; BT.startAgain = startAgain; BT.P = P;
+
+    // the Beta badge beside the brand opens the menu (it used to open Settings › Your data, which the menu links to)
+    document.addEventListener("click", function(e){ var b = e.target && e.target.closest && e.target.closest(".rdbeta"); if (!b) return; e.stopPropagation(); e.preventDefault(); openMenu(); }, true);
+    // both are in search. (They are not "extras": a reader's choice of extras, and its profiles, are part of what a beta tests.)
+    var acts0 = X.actions;
+    X.actions = function(){
+      return (acts0 ? acts0.apply(this, arguments) : []).concat([
+        { t: "Start the beta test set", m: "Beta", kw: "beta test set edge cases stress tallest figures tester", go: function(){ startSet("practice"); } },
+        { t: "Open the beta testing menu", m: "Beta", kw: "beta tester reset keep progress sample states undo test set", go: function(){ openMenu(); } }]);
+    };
+    // one row at the foot of Today
+    function homeRow(){
+      var c = mk("div", "bt-home"), n = setItems().length;
+      c.innerHTML = '<span class="bt-pill">Beta</span><p><b>Test set</b> · ' + n + " edge cases in one session. Nothing in it is saved.</p>";
+      var b1 = mk("button", "btn ghost", "Start"); b1.type = "button"; b1.dataset.bt = "home-set"; b1.setAttribute("aria-label", "Start the beta test set"); b1.addEventListener("click", function(){ startSet("practice"); });
+      var b2 = mk("button", "btn ghost", "Beta tools"); b2.type = "button"; b2.dataset.bt = "home-menu"; b2.addEventListener("click", function(){ openMenu(); });
+      c.append(b1, b2); return c;
+    }
+
+    // after a reset, one line on Today says so (nothing opens by itself)
+    function noteCard(){
+      var n = json(get(K.note)); if (!n) return null;
+      var c = mk("div", "bt-note"), txt = n.t === "new" ? "<b>New beta, clean start.</b> " + escT(LABEL) + " began with no progress and default settings. What was here" + (n.from ? " from " + escT(n.from) : "") + " is set aside." :
+        n.t === "undo" ? "<b>Reset undone.</b> The progress from before the last reset is back." :
+        n.t === "sample" ? "<b>Sample state loaded.</b> " + escT(n.name || "") + ". What was here is set aside." :
+        n.t === "account" ? "<b>Clean start from another device.</b> Your account started this beta again elsewhere, so this browser followed. What was here is set aside." :
+        "<b>Reset.</b> This beta is starting clean. What was here is set aside.";
+      c.innerHTML = "<p>" + txt + "</p>";
+      var b1 = mk("button", "btn ghost", "Beta testing"); b1.type = "button"; b1.addEventListener("click", function(){ openMenu("Reset"); });
+      var b2 = mk("button", "btn ghost", "Dismiss"); b2.type = "button"; b2.addEventListener("click", function(){ del(K.note); c.remove(); });
+      c.append(b1, b2); return c;
+    }
+    RDx.on("rendered", function(name){
+      if (name !== "renderToday" || sand) return;
+      var root = document.getElementById("v-today"); if (!root || (typeof study !== "undefined" && study)) return;
+      if (!root.querySelector(".bt-home")) root.appendChild(homeRow());
+      if (root.querySelector(".bt-note")) return;
+      var c = noteCard(); if (!c) return;
+      var h = root.firstElementChild; if (h && h.nextSibling) root.insertBefore(c, h.nextSibling); else root.appendChild(c);
+    });
+    try { if (view === "today") render(); } catch(e){}
+  }
+  BT.late = late;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", late); else setTimeout(late, 0);
+})();
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--web <link rel="preconnect" href="https://fonts.googleapis.com">-->
 <!--web <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>-->
@@ -3365,6 +3811,9 @@ async function initStore(){
     if (!user || !db){ db = null; return; }
     uid = await user.id(); if (!uid){ db = null; return; }
     dbBase = "data/users/" + uid + "/";
+    // A page may name a set of documents of its own under the reader's folder (only the beta tools do, app/beta/, to
+    // start a beta clean without deleting anything; the production page has no such function and this line does nothing).
+    if (typeof window.BANK_STORE_NS === "function"){ try { const ns = await window.BANK_STORE_NS(db, dbBase); if (typeof ns === "string" && ns.indexOf(dbBase) === 0) dbBase = ns; } catch(e){} }
     const read = async name => { try { const s = await db.doc(dbBase + name).get(); return s && s.exists ? JSON.parse(JSON.stringify(s.data())) : null; } catch(e){ return null; } };
     const [pr, an, sr, hi, ky, mt, no] = await Promise.all([read("progress"), read("ans"), read("srs"), read("hist"), read("keys"), read("meta"), read("notes")]);
     if (pr || an || sr || hi || ky || mt || no){
