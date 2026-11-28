@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Practice questions, spaced review and a study plan for the RACP Divisional Written Examination."><meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1318" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-title" content="Bank Beta"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="web.css"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>window.BANK_PLATFORM="web"</script></head><body>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":6,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"aabf7eb485db"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":7,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"ea06c9c3fe1a"}</script>
 <script id="bank-beta">
 /* ================= the beta tools: only a beta page carries this script (app/beta/README.md) =================
    tools/build.py puts it after the build stamp of a page stamped "beta"; tools/channel.py leaves it out of the build id
@@ -2039,8 +2039,9 @@ html.rd .zoomer.zre:not(.m-out),html.rd .zoomer>img.zre{animation:none!important
 /* a topic card turning over (brief / detailed): nothing spills sideways while the new side slides in */
 html.rd .tcsides.rd-turn{overflow-x:clip}
 /* ---- an opened question docks as a drawer, so the list stays in view ---- */
+/* (not an "are you sure?", which is a dialog too: as a drawer it stood the full height of the screen around two lines) */
 @media (min-width:1180px){
-  html.rd .dlg:not(.zoomer){inset:12px 12px 12px auto!important;width:min(720px,46vw);max-width:none!important;max-height:none!important;margin:0!important;box-shadow:var(--lift-hi)!important}
+  html.rd .dlg:not(.zoomer,.confirmdlg){inset:12px 12px 12px auto!important;width:min(720px,46vw);max-width:none!important;max-height:none!important;margin:0!important;box-shadow:var(--lift-hi)!important}
   html.rd .dlgback{background:rgba(10,14,20,.22)!important}
 }
 @media (max-width:640px){
@@ -10940,6 +10941,7 @@ fromHash();
         "On a wide screen, a question taller than the screen reads in the page, with one scrollbar: the wheel anywhere moves it, its buttons stay at the foot of the screen, and the page no longer slides to show empty space below. Answering moves nothing: the explanation opens at its top beside your pick. A long explanation scrolls by itself under the pointer, or with the arrow keys, and fades at its foot while there is more.",
         "A word too long for its line, such as a drug combination written with slashes on a narrow phone, breaks onto the next line instead of running past its card.",
         "At hne.health, a first visit no longer reloads itself a moment after it opens.",
+        "On a wide screen, an “are you sure?” is a small box in the middle of the screen again, not a panel the full height of the window.",
         "Four corrections to answers and cards: why TAVI is wrong in the heart failure discharge question; the asymptomatic carotid stenosis question and card now carry the CREST-2 trial; the pneumococcal answer before splenectomy names the vaccine adults get since July 2026; and CEA on the carotid card is explained as carotid endarterectomy."]],
       ["Changed", [
         "What's new carries one dot while there is something here you haven't read, and an entry with somewhere to go has Show me. A New mark appears only on what the latest version added, and goes once you have opened it or after two weeks. A first visit has none.",
