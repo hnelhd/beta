@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Practice questions, spaced review and a study plan for the RACP Divisional Written Examination."><meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1318" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-title" content="Bank Beta"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="web.css"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>window.BANK_PLATFORM="web"</script></head><body>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":3,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"80a0ebaccec3"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":4,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"4da321b2b4f1"}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--web <link rel="preconnect" href="https://fonts.googleapis.com">-->
 <!--web <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>-->
@@ -1985,6 +1985,12 @@ html.rd .xtile-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 html.rd .xtile-t b{font-weight:650;font-size:15px;line-height:1.2}
 html.rd .xtile-t small{color:var(--muted);font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.rd .xdot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--c-new,var(--accent))}
+/* what is new (extras/00_base.js, "what is new to this reader"): one dot on the What's new link while there is unread
+   news, and a small New label after the name of a setting the newest release added */
+html.rd .xnewsbtn{position:relative}
+html.rd .xnewsdot{position:absolute;top:3px;right:1px;width:7px;height:7px;border-radius:50%;background:var(--c-new,var(--accent))}
+html.rd .xnewf>label::after{content:"New";display:inline-block;margin-left:8px;padding:1px 6px;border-radius:999px;font-family:var(--body);font-size:10.5px;font-weight:650;letter-spacing:.02em;text-transform:none;line-height:1.5;vertical-align:1px;color:var(--c-new,var(--accent));background:color-mix(in srgb,var(--c-new,var(--accent)) 14%,transparent)}
+html.rd .xlog-ul .xshow{display:inline;font-size:inherit;padding:0;margin:0;white-space:nowrap}
 html.rd:not([data-fx="off"]) .xstrip .xtile{animation:mRiseIn var(--d-move,.24s) var(--e-out,ease) backwards;animation-delay:calc(var(--i,0)*28ms)}
 @media (max-width:640px){
   /* on a phone a tile is a compact row: the icon and the name. Eight of them take four short rows. */
@@ -2941,27 +2947,38 @@ html.rd:not([data-fx="off"]) .rd-undo .opt[data-was="w"] .k{animation:rdUnWk cal
 @keyframes rdUnRk{from{background-color:var(--good);border-color:var(--good);color:#fff}}
 @keyframes rdUnWk{from{background-color:var(--bad);border-color:var(--bad);color:#fff}}
 /* ---------------- tablets with the bars kept still (641 to 999 px): the question card clears the header, and the
-   floating actions are fixed to the screen too ----------------
+   actions are a bar of their own at the foot of the screen ----------------
    The fixed header left the flow in v35, taking with it the 16 px that the section's row gap put under it, so the
-   section keeps that gap itself. The action pill was still sticky, and so travelled with an elastic overscroll: fixed,
-   it rests where it used to rest at the end of the question (13 px above the card's foot, which is the page's own
-   foot, --pb, above the bottom of the screen; --dockl and --dockr are the
-   card's edges, measured by script), the card runs down to the foot of the screen like a phone's, and its padding
-   keeps the pill's room (--dockh) so the end of the question is never under it. */
+   section keeps that gap itself (B1). The actions were a sticky pill, and so travelled with an elastic overscroll (B2):
+   they are fixed to the screen too. 1.1.0-beta.2 had the card run down to the foot of the screen to hold them, which
+   left a short question in a tall, mostly empty card (B9). Randy chose (28 Nov 2026) the card at its own height, ending
+   under the question, as on a desk, with Flag and Skip in a bar of their own across the foot of the screen, styled
+   as a desk's (a rule above, the sheet behind), so they are in the same place on every question. The bar's items line
+   up with the card's content (--dockl and --dockr: the card's edges, 10 px into its padding, measured by script), it
+   sits on the tab bar when the bars are shown (--below), and the card keeps the bar's height (--dockh) below it, so the
+   end of the question is never under it. */
 @media (min-width:641px) and (max-width:999px){
   html.rd.rd-still[data-rdmode="run"] section:has(>.runbar){padding-top:calc(53px + 16px)}
-  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card{padding-bottom:calc(var(--dockh,58px) + 32px);
-    min-height:calc(100dvh - 53px - 16px - var(--toph,0px) - var(--pb,20px) - env(safe-area-inset-top,0px))}
-  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact{position:fixed;left:var(--dockl,29px);right:var(--dockr,29px);margin:0!important;
-    bottom:calc(var(--pb,20px) + 13px)}
   /* a card that slides would carry its fixed actions with it: on arrival this one only fades */
   html.rd.rd-still[data-rdmode="run"] .rd-in>.card.rd-s{animation-name:rdFade}
+}
+@media (min-width:641px) and (max-width:999px) and (min-height:481px){
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card{margin-bottom:var(--dockh,58px)}
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact{position:fixed;left:0;right:0;bottom:var(--below,0px);margin:0!important;z-index:30;
+    padding:10px calc(var(--dockr,29px) + 10px) calc(10px + env(safe-area-inset-bottom,0px)) calc(var(--dockl,29px) + 10px);
+    border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;background:color-mix(in srgb,var(--sheet) 94%,transparent);
+    -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+  html.rd.rd-still.rd-bars[data-rdmode="run"] section>.runbar~.card>.rdact{padding-bottom:10px}
+  /* before an answer, one line: Flag and Skip (or Later) on the left, Report a problem on the right, as in 1.0.0 */
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact:has(>.row+.rptrow:last-child){display:flex;align-items:center;gap:12px}
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact>.row+.rptrow:last-child{margin:0 0 0 auto!important}
 }
 /* a phone on its side (a short screen): the question keeps most of it, so the slim dock rests 8 px from the foot of
    the screen, where the sticky one rested while the page scrolled, and floats over the card as that one did */
 @media (min-width:641px) and (max-width:999px) and (max-height:480px){
-  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card{min-height:0;padding-bottom:calc(var(--dockh,50px) + 20px)}
-  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact{bottom:calc(env(safe-area-inset-bottom,0px) + var(--below,0px) + 8px)}
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card{padding-bottom:calc(var(--dockh,50px) + 20px)}
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact{position:fixed;left:var(--dockl,29px);right:var(--dockr,29px);margin:0!important;
+    bottom:calc(env(safe-area-inset-bottom,0px) + var(--below,0px) + 8px)}
 }
 /* ---------------- phones: the tags above the question take two lines at most, and each tappable one is 40 px tall
    to a finger ----------------
@@ -2979,10 +2996,32 @@ html.rd:not([data-fx="off"]) .rd-undo .opt[data-was="w"] .k{animation:rdUnWk cal
 }
 @media (max-width:640px){
   html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow){padding-block:9px;align-items:center}
-  html.rd.rd-nohover section>.runbar~.card>.row:first-child{margin:-9px 0 1px!important}   /* was 0 0 10px */
-  html.rd.rd-nohover section>.runbar~.card>.recrow{margin:3px 0 1px}                         /* was 12px 0 10px */
+  html.rd.rd-nohover section>.runbar~.card>.row:first-child{margin-top:-9px!important;margin-bottom:1px!important}   /* was 0 0 10px; sideways: 080 */
+  html.rd.rd-nohover section>.runbar~.card>.recrow{margin-top:3px;margin-bottom:1px}        /* was 12px 0 10px; sideways: 080 */
   html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow) :is(button,.tag){position:relative}
   html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow) button::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:40px;translate:0 -50%}
+}
+/* ---------------- phones: a row that scrolls sideways runs to the edges of the screen, and an iPhone's date field
+   fits its card ----------------
+   Today's chips under Study now, Practice's quick starts and a session's tag rows scroll sideways on a phone. Each one
+   reaches out of its card and the page's margin to both edges of the screen, and is padded back by the same amount, so
+   its first and last items still line up with the card at rest and slide out to the edge as it scrolls. Margins and
+   padding in % are of the card's inner width, so 50% - 50vw is exactly the distance from it to the screen's edge
+   while the card is centred, as it is on every phone layout. A row that snaps (Practice's) needs the same distance as
+   its snap padding, where % would be of the row itself, so the card is a size container and the row uses 100cqw.
+   Safari on an iPhone sizes a date field without counting its padding and border, and centres its text, so the field
+   stuck out of its card by about 27 px (Settings › Study plan › Exam date). Drawn without the system's own look, it
+   counts them like every other field; the date sits on the left like a select's value, and the picker still opens. */
+@media (max-width:640px){
+  html.rd .rdhero>.row,
+  html.rd .rdquick>.row,
+  html.rd section>.runbar~.card>:is(.row:first-child,.recrow){margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;padding-inline:calc(50vw - 50%)}
+  html.rd .rdquick{container-type:inline-size}
+  html.rd .rdquick>.row{scroll-padding-inline:calc(50vw - 50cqw)}
+}
+@supports (-webkit-touch-callout:none){
+  html.rd input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:44px;text-align:left}
+  html.rd input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 }
 </style>
 
@@ -7732,6 +7771,7 @@ function pcField(set){
     S.size + " papers, " + DATA.sets[DATA.order.find(s => S.has(s))] + " to " + DATA.sets[DATA.order[DATA.order.length - 1]]); });
   pick("Choose papers", m === 2, p => { p.pcm = 2; p.pcoff = Array.isArray(p.pcoff) ? p.pcoff : []; });
   f.appendChild(row);
+  if (window.RD && RD.x && RD.x.markNew) RD.x.markNew(f, "pcount", "1.1.0");   // new in 1.1.0: marked New for a while (extras/00_base.js)
   if (m === 2){
     const off = pcOff(), r2 = el("div", "row pcpick");
     DATA.order.forEach(s => {
@@ -10120,8 +10160,12 @@ fromHash();
   // ---- register ----
   // def: { id, name, blurb, icon (a key of RD.P), color (css colour), open() (what its tile and its search action do),
   //        status() (a short line under the name on the tile; optional), tile (false = no tile), toggle (false = no switch),
-  //        isNew (listed in What's new), kw (extra words search should match), action (the search action's wording) }
-  X.add = def => { if (!def || !def.id || X.by[def.id]) return null; X.by[def.id] = def; X.list.push(def); soon(); return def; };
+  //        since (the version that added it: in the newest release it is marked New, see X.fresh), kw (extra words search
+  //        should match), action (the search action's wording) }
+  X.add = def => { if (!def || !def.id || X.by[def.id]) return null; X.by[def.id] = def; X.list.push(def);
+    // opening an extra by any way in (its tile, search, "Try it" in What's new) counts as having seen it
+    if (typeof def.open === "function"){ const go = def.open; def.open = (...a) => { X.seen(def.id); return go.apply(def, a); }; }
+    soon(); return def; };
   // On or off is an ordinary preference (it syncs with progress): its own key, or the preset's answer until it is set.
   const pkey = id => X.PREF[id] || "x" + id;
   X.optional = id => id in X.TIER;
@@ -10184,25 +10228,56 @@ fromHash();
 
   // ---- Today: "More ways to study" ----
   const base = X.store("base");
+  // ---- what is new to this reader (Randy agreed the rules, 28 Nov 2026) ----
+  // 1. One place for news: the What's new link carries one dot while the newest version's entry holds something this
+  //    reader has not read (a beta that adds a line brings the dot back). Opening What's new clears it.
+  // 2. Each entry has Show me where there is something to show: an extra, a setting, a screen.
+  // 3. New labels, sparingly: only on what the newest release added (an extra's `since`, or a setting's), gone the first
+  //    time the reader opens it, and gone by themselves at the next release or two weeks after this device first saw it.
+  // 4. A first visit is clean: no dot and no labels for a release the reader started on. A reader started on a release
+  //    when this device first saw it no earlier than the day of their first study (their own log, which travels with
+  //    sync) and of this device's first visit. Everything here stays on this device (x:base:*), outside progress.
+  const REL = () => String(X.LOG[0].v).split(" ")[0];
+  let HOME = base.get("home", 0); if (!HOME){ HOME = Date.now(); base.set("home", HOME); }
+  const relSeen = () => { const v = REL(), m = base.get("rel", {}); if (!m[v]){ m[v] = Date.now(); base.set("rel", m); } return m[v]; };
+  const firstDay = () => { let d = X.dayNo(HOME); const L = (typeof prog !== "undefined" && prog && prog.log) || {};
+    for (const k in L){ const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k); if (m){ const n = Math.floor(Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5); if (n < d) d = n; } } return d; };
+  X.returning = () => firstDay() < X.dayNo(relSeen());
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  X.newsKey = () => hash(JSON.stringify(X.LOG[0]));
+  X.newsUnread = () => base.get("news", "") !== X.newsKey() && X.returning();
+  X.newsRead = () => { base.set("news", X.newsKey()); document.querySelectorAll(".xnewsbtn .xnewsdot").forEach(n => n.remove()); };
+  // is this (an extra's id, or a setting's own id with the version that added it) to be marked New?
+  X.fresh = (id, since) => { const d = X.by[id]; since = since || (d && d.since); if (!since || since !== REL() || base.get("opened", {})[id]) return false;
+    return X.returning() && Date.now() - relSeen() < 14 * 864e5; };
+  // mark an element New (a setting's field: the label is drawn by CSS, so the field's own text is unchanged); touching it counts as opening it
+  X.markNew = (n, id, since) => { if (!n || !X.fresh(id, since)) return n; n.classList.add("xnewf"); n.dataset.xnew = id;
+    n.addEventListener("pointerdown", () => X.seen(id), { once: true }); n.addEventListener("focusin", () => X.seen(id), { once: true }); return n; };
+  // opened: its marks go for good, and at once from anything on screen
+  X.seen = id => { const o = base.get("opened", {}); if (!o[id]){ o[id] = 1; base.set("opened", o); }
+    document.querySelectorAll(".xtile").forEach(t => { if (t.dataset.x === id) t.querySelectorAll(".xdot").forEach(n => n.remove()); });
+    document.querySelectorAll(".xnewf").forEach(n => { if (n.dataset.xnew === id) n.classList.remove("xnewf"); }); };
   function tiles(){
     const root = document.getElementById("v-today"); if (!root) return;
     root.querySelectorAll(".xstrip").forEach(n => n.remove());
     if (typeof study !== "undefined" && study) return;
-    const items = X.list.filter(d => d.tile !== false && d.open && X.on(d.id)); if (!items.length) return;
+    const items = X.list.filter(d => d.tile !== false && d.open && X.on(d.id)), unread = X.newsUnread();
+    if (!items.length && !unread) return;   // with no tiles (Essentials) the link still shows while there is news
     items.sort((a, b) => rank(a.id) - rank(b.id));
     const hero = root.querySelector(".rdhero") || root.firstElementChild; if (!hero) return;
-    const sec = mk("section", "xstrip"), opened = base.get("opened", {});
-    sec.innerHTML = '<div class="xstrip-h"><p class="eyebrow">More ways to study</p><button type="button" class="xnewsbtn">' + RD.icon("spark") + "<span>What's new</span></button></div>";
+    const sec = mk("section", "xstrip");
+    sec.innerHTML = '<div class="xstrip-h"><p class="eyebrow">' + (items.length ? "More ways to study" : "") + '</p><button type="button" class="xnewsbtn">' + RD.icon("spark") + "<span>What's new</span>" +
+      (unread ? '<i class="xnewsdot" aria-label="Something new"></i>' : "") + "</button></div>";
     const grid = mk("div", "xtiles"); grid.dataset.n = items.length;
     items.forEach((d, j) => {
       const b = mk("button", "xtile"); b.type = "button"; b.dataset.x = d.id; b.style.setProperty("--i", j);
       let st = ""; try { st = d.status ? d.status() : ""; } catch(e){}
       b.innerHTML = '<span class="xtile-ic" style="--c:' + (d.color || "var(--accent)") + '">' + RD.icon(d.icon || "spark") + '</span><span class="xtile-t"><b>' + escH(d.name) + "</b><small>" + escH(st || d.blurb || "") + "</small></span>" +
-        (d.isNew && !opened[d.id] ? '<i class="xdot" aria-label="New"></i>' : "");
-      b.addEventListener("click", () => { const o = base.get("opened", {}); if (!o[d.id]){ o[d.id] = 1; base.set("opened", o); } d.open(); });
+        (X.fresh(d.id) ? '<i class="xdot" aria-label="New"></i>' : "");
+      b.addEventListener("click", () => d.open());
       grid.appendChild(b);
     });
-    sec.appendChild(grid); sec.querySelector(".xnewsbtn").addEventListener("click", () => X.news());
+    if (items.length) sec.appendChild(grid); sec.querySelector(".xnewsbtn").addEventListener("click", () => X.news());
     hero.after(sec);
   }
   let tSoon = 0; function soon(){ clearTimeout(tSoon); tSoon = setTimeout(() => { try { if (view === "today") tiles(); } catch(e){} }, 30); }
@@ -10224,13 +10299,17 @@ fromHash();
   X.LOG = [
     { v: "1.1.0", when: "November 2026", title: "Choose which papers count", parts: [
       ["New", [
-        { t: "Papers that count toward yield", d: "Today › Your plan can count all papers (as before), only the most recent 3, 5 or 7 years, or the papers you choose. Yield, the order of new cards, readiness, Repeats and how often a curriculum point was examined then use only those papers. Every question stays in your plan, practice and Past papers; papers that don’t count are shown faint. A paper added to the bank later counts by itself, and the setting travels with your plan when you sync." }]],
+        { t: "Papers that count toward yield", go: () => RD.openSettings("plan", { find: "Papers that count" }), d: "Today › Your plan can count all papers (as before), only the most recent 3, 5 or 7 years, or the papers you choose. Yield, the order of new cards, readiness, Repeats and how often a curriculum point was examined then use only those papers. Every question stays in your plan, practice and Past papers; papers that don’t count are shown faint. A paper added to the bank later counts by itself, and the setting travels with your plan when you sync." }]],
       ["Fixed", [
         "On a phone at hne.health, the back gesture closes what is open first: a dialog, a Settings page, the search, then a session and its results. Only then does it leave the page.",
-        "On a tablet, a session's question no longer sits flush under its header, and the buttons at the foot of the question stay still when the page bounces at the end of a scroll.",
+        "On a tablet, a session's question no longer sits flush under its header. The card is as tall as its question, and Flag and Skip sit in a bar across the foot of the screen, in the same place on every question, staying still when the page bounces at the end of a scroll.",
         "In exam mode on a wide screen, picking or flagging an answer keeps the question where you had scrolled it.",
-        "On a phone, the tags above a question take two lines at most, so every question starts at the same height. A row with more than fits scrolls sideways, and each tag you can tap is easier to hit."]],
+        "On a phone, the tags above a question take two lines at most, so every question starts at the same height. A row with more than fits scrolls sideways, and each tag you can tap is easier to hit.",
+        { d: "On an iPhone, the exam date in Settings › Study plan fits its card.", go: () => RD.openSettings("plan", { find: "Exam date" }) },
+        "A “new” dot on More ways to study goes as soon as you open it.",
+        "On a phone, rows that scroll sideways run to the edges of the screen."]],
       ["Changed", [
+        "What's new carries one dot while there is something here you haven't read, and an entry with somewhere to go has Show me. A New mark appears only on what the latest version added, and goes once you have opened it or after two weeks. A first visit has none.",
         "The bank is a smaller download (about 12 MB, from 15.4 MB): its questions travel compressed and unpack as it opens. Every figure is still inside the page, so figures load even offline, and there is room for new papers and images."]]] },
     { v: "1.0.0", when: "November 2026", title: "A home of its own", parts: [
       ["New", [
@@ -10301,6 +10380,8 @@ fromHash();
     { v: "0.21.0–0.22.0 (was v21–v22)", when: "November 2026", title: "The October 2026 paper", parts: [["New", ["118 questions recalled from October 2026.", "Save papers for a timed sitting: their questions stay out of your plan until you sit them."]]] }
   ];
   const logItem = it => typeof it === "string" ? { t: "", d: it } : it;
+  // Show me: close What's new and go to the thing itself (it.go: a function, run once the window has gone)
+  const showMe = (it, st, cls) => { const b = mk("button", cls, "Show me"); b.type = "button"; b.addEventListener("click", () => { st.close(); setTimeout(() => it.go(), 60); }); return b; };
   function logParts(e, st){
     const wrap = mk("div", "xlog-parts");
     e.parts.forEach(([name, items]) => {
@@ -10308,11 +10389,12 @@ fromHash();
       const rich = items.some(it => typeof it !== "string" && it.t);
       const list = mk(rich ? "div" : "ul", rich ? "xnews-list" : "xlog-ul");
       items.map(logItem).forEach(it => {
-        if (!rich){ const li = mk("li"); li.textContent = it.d; list.appendChild(li); return; }
+        if (!rich){ const li = mk("li"); li.textContent = it.d; if (st && it.go){ li.append(" "); li.appendChild(showMe(it, st, "rds-link xshow")); } list.appendChild(li); return; }
         const d = it.x ? X.by[it.x] : null, r = mk("div", "xnews-row"); if (it.x) r.dataset.x = it.x;
         r.innerHTML = '<span class="xtile-ic" style="--c:' + ((d && d.color) || "var(--muted)") + '">' + RD.icon((d && d.icon) || "spark") + '</span><div class="xnews-t"><b>' + escH(it.t) + "</b><p>" + escH(it.d) + "</p></div>";
-        if (st && d && d.open){ const on = X.on(d.id), b = mk("button", "btn ghost", on ? "Try it" : "Switch on"); b.type = "button";
+        if (st && d && d.open){ const on = X.on(d.id), b = mk("button", "btn ghost", on ? "Show me" : "Switch on"); b.type = "button";
           b.addEventListener("click", () => { if (!X.on(d.id)) X.set(d.id, true); st.close(); setTimeout(() => d.open(), 60); }); r.appendChild(b); }
+        else if (st && it.go) r.appendChild(showMe(it, st, "btn ghost"));
         list.appendChild(r);
       });
       sec.appendChild(list); wrap.appendChild(sec);
@@ -10323,11 +10405,11 @@ fromHash();
   X.news = function(entry){
     const e = entry && entry.parts ? entry : X.LOG[0], newest = e === X.LOG[0];
     const st = X.stage({ title: "What's new", sub: (newest && RD.buildLabel ? RD.buildLabel() : e.v) + " · " + e.title, icon: "spark", color: "var(--c-new,var(--accent))", cls: "xnews", narrow: true });
-    st.body.appendChild(logParts(e, st));
+    st.body.appendChild(logParts(e, st)); if (newest) X.newsRead();
     // an extra that registered as new and is in no version's log yet still gets its line
     const named = new Set(); X.LOG.forEach(v => v.parts.forEach(([, items]) => items.forEach(it => { if (it && it.x) named.add(it.x); })));
     const LOGGED = new Set(['examnav', 'welcome']);   // in the log under their own names
-    const extra = newest ? X.list.filter(d => d.isNew && d.open && !named.has(d.id) && !LOGGED.has(d.id)) : [];
+    const extra = newest ? X.list.filter(d => d.since === REL() && d.open && !named.has(d.id) && !LOGGED.has(d.id)) : [];
     if (extra.length) st.body.appendChild(logParts({ parts: [["Also new", extra.map(d => ({ x: d.id, t: d.name, d: d.long || d.blurb || "" }))]] }, st));
     const foot = mk("p", "xnews-foot");
     const l1 = mk("button", "rds-link", "Earlier versions " + RD.icon("chev")); l1.type = "button"; l1.addEventListener("click", () => { st.close(); setTimeout(() => RD.openSettings("data", { find: "Version history" }), 60); });
@@ -10556,7 +10638,7 @@ fromHash();
     if (s.pos >= s.ids.length){ finish(s); resultCard(root, s.xd.d); } else runLabel(root, s.xd.d);
   });
 
-  X.add({ id: ID, name: "Daily Five", blurb: "The same five questions for everyone, once a day.", icon: "five", color: COL, open, status, isNew: true,
+  X.add({ id: ID, name: "Daily Five", blurb: "The same five questions for everyone, once a day.", icon: "five", color: COL, open, status, since: "0.35.0",
     long: "Five questions from five different systems, the same for everyone each day. Play once, keep a streak, and share your result as coloured squares with your study group.",
     where: "Today › More ways to study", kw: "daily five puzzle streak share group squares", pick: five, text: shareText, start });
 })();
@@ -10741,7 +10823,7 @@ fromHash();
     return st;
   }
 
-  X.add({ id: ID, name: "Three lives", blurb: "A run of questions that ends at your third miss.", icon: "heart", color: "var(--bad)", isNew: true, open,
+  X.add({ id: ID, name: "Three lives", blurb: "A run of questions that ends at your third miss.", icon: "heart", color: "var(--bad)", since: "0.35.0", open,
     status: () => { const b = +store.get("best", 0) || 0; return b > 0 ? "Best run " + b : "How far on three lives?"; },
     long: "A run of questions in random order that keeps going until your third miss. Pick everything, your weakest systems or one system, and see how far you get. Every answer still counts as normal practice.",
     where: "Today › More ways to study", kw: "three lives hearts game run streak survival how far" });
@@ -10753,7 +10835,7 @@ fromHash();
   const RD = window.RD; if (!RD || !RD.x) return;
   const ID = "examnav", X = RD.x, mk = RD.mk;
 
-  X.add({ id: ID, name: "Exam navigator", icon: "grid", color: "var(--c-rev)", tile: false, toggle: true, isNew: true,
+  X.add({ id: ID, name: "Exam navigator", icon: "grid", color: "var(--c-rev)", tile: false, toggle: true, since: "0.35.0",
     blurb: "Go back, flag questions and check what is left before you finish.",
     long: "Timed and exam-mode sessions now work like exam software. A Questions button shows every question as answered, not answered or flagged, and takes you to any of them. Go back to change an answer, flag a question for review, and see what is left before you finish.",
     where: "Appears in timed and exam-mode sessions: the Questions button in the session bar, and Previous and Flag for review under the options.",
@@ -11202,7 +11284,7 @@ fromHash();
     return st;
   }
 
-  X.add({ id: ID, name: "Versus", blurb: "Two topic cards, side by side", icon: "versus", color: "var(--c-rev)", isNew: true,
+  X.add({ id: ID, name: "Versus", blurb: "Two topic cards, side by side", icon: "versus", color: "var(--c-rev)", since: "0.35.0",
     long: "Put two topic cards next to each other, section by section, to see what separates similar conditions. It suggests cards that turn up in each other's answer options, and can start a session on the questions linked to both.",
     where: "Today › More ways to study, or Compare with… on any topic card.",
     kw: "compare comparison versus vs differential side by side topic cards tell apart", open: () => openVersus() });
@@ -11434,7 +11516,7 @@ fromHash();
   setTimeout(() => { try { if (view === "today") link(); if (on()) check(); } catch(e){} }, 80);
 
   X.miles = { calc: () => calc(true), check };
-  X.add({ id: ID, name: "Milestones", blurb: "What you have earned by studying, and what is next.", icon: "trophy", color: "var(--amber)", isNew: true, open, status,
+  X.add({ id: ID, name: "Milestones", blurb: "What you have earned by studying, and what is next.", icon: "trophy", color: "var(--amber)", since: "0.35.0", open, status,
     long: "A cabinet of milestones for questions answered, days in a row, coverage, cards and papers, with the next few to aim for. They are worked out from your progress, so they follow you to every device you sync.",
     where: "Today › More ways to study › Milestones, or “See all milestones” under Next milestones.", kw: "milestones achievements medals badges trophies cabinet streak goals", action: "Milestones" });
 })();
@@ -11652,7 +11734,7 @@ fromHash();
     return st;
   }
 
-  X.add({ id: ID, name: "My notes", blurb: "Write your own notes on any question or card", icon: "note", color: "var(--good)", isNew: true,
+  X.add({ id: ID, name: "My notes", blurb: "Write your own notes on any question or card", icon: "note", color: "var(--good)", since: "0.35.0",
     status: () => { const n = count(); return n ? nNotes(n) : "Write your own notes on any question or card"; },
     open: () => openAll(""), action: "My notes",
     long: "Write a short note of your own on any question or topic card: your mnemonic, why you missed it, what a registrar told you. It shows again whenever that question or card comes up, and all your notes are listed in one place.",
@@ -11881,7 +11963,7 @@ fromHash();
     return st;
   }
 
-  X.add({ id: ID, name: "Week in review", blurb: "Your last seven days in a few short pages.", icon: "spark", color: "var(--accent)", isNew: true, open,
+  X.add({ id: ID, name: "Week in review", blurb: "Your last seven days in a few short pages.", icon: "spark", color: "var(--accent)", since: "0.35.0", open,
     status: () => tileLine(light()),
     long: "A short look back at your last seven days, one idea to a page: cards done, time, accuracy against the week before, your strongest system and the one to work on, your streak and what is next. Every number is one the bank already keeps.",
     where: "Today › More ways to study, or search for Week in review.",
@@ -11985,7 +12067,7 @@ fromHash();
     if (hero.nextElementSibling !== card) hero.after(card);
     watch(hero.parentNode);
   }
-  X.add({ id: "welcome", name: "Getting started", blurb: "A short first-run card on Today: exam date, time, ten questions.", icon: "compass", tile: false, toggle: true, isNew: true,
+  X.add({ id: "welcome", name: "Getting started", blurb: "A short first-run card on Today: exam date, time, ten questions.", icon: "compass", tile: false, toggle: true, since: "0.35.0",
     long: "The first time you open the bank, a card under Today's queue points to three things worth a minute: your exam date, how much time you have, and a ten-question try. It also says what the four ratings do. It goes for good once you answer a question or press Got it.",
     where: "Today, under the queue, until your first answer.", kw: "welcome first run new here onboarding introduction start" });
 
@@ -12067,7 +12149,7 @@ fromHash();
     paintChip(c, live);
   }
   function ticking(){ if (iv) return; iv = setInterval(() => { if (!running()){ clearInterval(iv); iv = 0; return; } chip(true); }, 1000); }
-  X.add({ id: "quick", name: "I have 15 minutes", blurb: "A time-boxed start from today's queue.", icon: "bolt", color: "var(--amber)", isNew: true, open: openQuick, status,
+  X.add({ id: "quick", name: "I have 15 minutes", blurb: "A time-boxed start from today's queue.", icon: "bolt", color: "var(--amber)", since: "0.35.0", open: openQuick, status,
     long: "Pick 10, 15 or 25 minutes and get the cards from the front of today's queue that fit, with a quiet countdown in the bar. When the time is up nothing stops: you finish the card you are on.",
     where: "Today, under More ways to study.", kw: "quick short time box timer busy minutes 10 15 25", action: "I have 15 minutes" });
 
@@ -12353,7 +12435,7 @@ fromHash();
     return st;
   }
 
-  X.add({ id: ID, name: "Readiness check", blurb: "Where you are and the next most useful thing to do.", icon: "compass", color: "var(--c-rev)", isNew: true,
+  X.add({ id: ID, name: "Readiness check", blurb: "Where you are and the next most useful thing to do.", icon: "compass", color: "var(--c-rev)", since: "0.35.0",
     long: "One page for the last weeks: readiness today and on exam day, your weekly trend, what you have covered, each system by where there is most to gain, every paper and mock score on record, and one suggested next step with its reason.",
     where: "Today › More ways to study › Readiness check.", kw: "ready readiness am i ready progress trend coverage systems sittings mock scores next step weakest", action: "Readiness check",
     status, open });
