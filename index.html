@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Practice questions, spaced review and a study plan for the RACP Divisional Written Examination."><meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1318" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-title" content="Bank Beta"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="web.css"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>window.BANK_PLATFORM="web"</script></head><body>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":1,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"664dd1638b20"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":2,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"5f4b334b39ef"}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--web <link rel="preconnect" href="https://fonts.googleapis.com">-->
 <!--web <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>-->
@@ -2940,6 +2940,50 @@ html.rd:not([data-fx="off"]) .rd-undo .opt[data-was="w"] .k{animation:rdUnWk cal
 @keyframes rdUnW{from{border-color:var(--bad);background-color:var(--bad-soft)}}
 @keyframes rdUnRk{from{background-color:var(--good);border-color:var(--good);color:#fff}}
 @keyframes rdUnWk{from{background-color:var(--bad);border-color:var(--bad);color:#fff}}
+/* ---------------- tablets with the bars kept still (641 to 999 px): the question card clears the header, and the
+   floating actions are fixed to the screen too ----------------
+   The fixed header left the flow in v35, taking with it the 16 px that the section's row gap put under it, so the
+   section keeps that gap itself. The action pill was still sticky, and so travelled with an elastic overscroll: fixed,
+   it rests where it used to rest at the end of the question (13 px above the card's foot, which is the page's own
+   foot, --pb, above the bottom of the screen; --dockl and --dockr are the
+   card's edges, measured by script), the card runs down to the foot of the screen like a phone's, and its padding
+   keeps the pill's room (--dockh) so the end of the question is never under it. */
+@media (min-width:641px) and (max-width:999px){
+  html.rd.rd-still[data-rdmode="run"] section:has(>.runbar){padding-top:calc(53px + 16px)}
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card{padding-bottom:calc(var(--dockh,58px) + 32px);
+    min-height:calc(100dvh - 53px - 16px - var(--toph,0px) - var(--pb,20px) - env(safe-area-inset-top,0px))}
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact{position:fixed;left:var(--dockl,29px);right:var(--dockr,29px);margin:0!important;
+    bottom:calc(var(--pb,20px) + 13px)}
+  /* a card that slides would carry its fixed actions with it: on arrival this one only fades */
+  html.rd.rd-still[data-rdmode="run"] .rd-in>.card.rd-s{animation-name:rdFade}
+}
+/* a phone on its side (a short screen): the question keeps most of it, so the slim dock rests 8 px from the foot of
+   the screen, where the sticky one rested while the page scrolled, and floats over the card as that one did */
+@media (min-width:641px) and (max-width:999px) and (max-height:480px){
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card{min-height:0;padding-bottom:calc(var(--dockh,50px) + 20px)}
+  html.rd.rd-still[data-rdmode="run"] section>.runbar~.card>.rdact{bottom:calc(env(safe-area-inset-bottom,0px) + var(--below,0px) + 8px)}
+}
+/* ---------------- phones: the tags above the question take two lines at most, and each tappable one is 40 px tall
+   to a finger ----------------
+   The topic row and the "Recalled in" row each stay on one line and scroll sideways when they hold more than fits
+   (faded at the edge while there is more: .rdmore-r, set by script), so every question's stem starts at the same height
+   instead of after two to four lines of tags. A finger gets 40 px of height on every tag and toggle in them: each row
+   is a scroller 40 px tall that gives the room back with negative margins, so nothing moves, and the rows are far
+   enough apart that no two hit areas meet. */
+@media (max-width:640px){
+  html.rd section>.runbar~.card>:is(.row:first-child,.recrow){flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  html.rd section>.runbar~.card>:is(.row:first-child,.recrow)::-webkit-scrollbar{display:none}
+  html.rd section>.runbar~.card>:is(.row:first-child,.recrow)>*{flex:none}
+  html.rd section>.runbar~.card>:is(.row:first-child,.recrow) .tag{max-width:none;overflow:visible}
+  html.rd section>.runbar~.card>:is(.row:first-child,.recrow).rdmore-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+}
+@media (max-width:640px){
+  html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow){padding-block:9px;align-items:center}
+  html.rd.rd-nohover section>.runbar~.card>.row:first-child{margin:-9px 0 1px!important}   /* was 0 0 10px */
+  html.rd.rd-nohover section>.runbar~.card>.recrow{margin:3px 0 1px}                         /* was 12px 0 10px */
+  html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow) :is(button,.tag){position:relative}
+  html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow) button::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:40px;translate:0 -50%}
+}
 </style>
 
 <header>
@@ -8708,15 +8752,23 @@ fromHash();
     const more = iconBtn("rdmore", "focus", "Full screen", () => RD.bars(!H.classList.contains("rd-bars"))); more.setAttribute("aria-pressed", !H.classList.contains("rd-bars"));
     acts.appendChild(more); bar.appendChild(acts);
     const foot = card.lastElementChild; if (foot && foot.tagName === "DIV") foot.classList.add("rdact", "m-keep");
-    // the room a pinned action bar takes, so the end of the question is never under it (--dockh; used only where the bar is fixed)
-    if (foot && foot.classList.contains("rdact")){ const fit = () => { if (foot.isConnected) card.style.setProperty("--dockh", Math.ceil(foot.getBoundingClientRect().height) + "px"); };
-      fit(); if (dockObs) dockObs.disconnect(); if (window.ResizeObserver){ dockObs = new ResizeObserver(fit); dockObs.observe(foot); } }
+    // the room a pinned action bar takes, so the end of the question is never under it (--dockh; used only where the bar is fixed),
+    // and, for the floating pill a tablet pins, the card's edges on the screen (--dockl, --dockr: 10 px into its padding, as when it floated)
+    if (foot && foot.classList.contains("rdact")){ const fit = () => { if (!foot.isConnected) return; card.style.setProperty("--dockh", Math.ceil(foot.getBoundingClientRect().height) + "px");
+        const r = card.getBoundingClientRect(), cs = getComputedStyle(card), px = v => parseFloat(v) || 0;
+        card.style.setProperty("--dockl", Math.round(r.left + px(cs.borderLeftWidth) + px(cs.paddingLeft) - 10) + "px");
+        card.style.setProperty("--dockr", Math.round(H.clientWidth - r.right + px(cs.borderRightWidth) + px(cs.paddingRight) - 10) + "px"); };
+      fit(); if (dockObs) dockObs.disconnect(); if (window.ResizeObserver){ dockObs = new ResizeObserver(fit); dockObs.observe(foot); dockObs.observe(card); } }
     // phones: the actions are the bottom edge of the screen, so only actions sit there. "Report a problem" ends the
     // content instead, and the prompt loses its keyboard hint.
     if (small.matches && foot && foot.classList.contains("rdact")){
       const rp = foot.querySelector(".rptbtn"); if (rp){ let row = rp.closest(".rptrow"); if (!row || row === foot){ row = mk("div", "rptrow"); rp.style.marginLeft = ""; row.appendChild(rp); } row.classList.add("rdrpt"); foot.before(row); }
       const hint = [...foot.querySelectorAll("span.muted.mono")].find(x => /^Choose an answer/.test(x.textContent)); if (hint){ hint.textContent = "Choose an answer"; hint.classList.add("rdhint"); }
     }
+    // phones: the tag rows above the question stay on one line each and scroll sideways; the edge fades while there is more
+    if (small.matches) card.querySelectorAll(":scope > .row:first-child, :scope > .recrow").forEach(r => {
+      const more = () => r.classList.toggle("rdmore-r", r.scrollLeft + r.clientWidth < r.scrollWidth - 2);
+      more(); r.addEventListener("scroll", more, { passive: true }); });
     // a rating's number key is no use without a keyboard: phones, and any screen whose pointer is a finger
     if (foot && foot.classList.contains("rdact") && (small.matches || H.classList.contains("rd-nohover"))) foot.querySelectorAll(".gbtn > span").forEach(x => { const t = x.textContent.replace(/^(?:\d|enter|space)\s*·\s*/i, ""); if (t !== x.textContent) x.textContent = t; });
     marks(card); takeHome(card);
@@ -9729,6 +9781,15 @@ fromHash();
     const q = card.querySelector(".rd2q"); if (q && b.q) q.scrollTop = b.q;
     if (Math.abs(pageY() - b.y) > 1) pageTo({ top: b.y, behavior: "instant" });
   });
+  // The same question drawn again (an exam-mode pick, a flag, a change of answer) keeps the question pane where you had
+  // scrolled it: the pane is rebuilt with the card, and a new pane starts at its top. Only a different question starts
+  // at the top.
+  // (the question the pane shows is remembered from the last draw: by the time a draw starts, the session may already
+  // have moved on to the next one)
+  let paneOf = null;
+  RD.wrap("renderPractice", () => { const q = document.querySelector("#v-practice .rd2q"); return q && paneOf ? { of: paneOf, q: q.scrollTop } : null; },
+    b => { const of = session && session.pos < session.ids.length ? { s: session, id: session.ids[session.pos] } : null; paneOf = of;
+      if (!b || !b.q || !of || of.s !== b.of.s || of.id !== b.of.id) return; const q = document.querySelector("#v-practice .rd2q"); if (q) q.scrollTop = b.q; });
   RD.wrap("pick", () => session && session.mode === "practice" && session.picks[session.ids[session.pos]] === undefined ? spot("practice") : null, was => settle("practice", was));
   RD.wrap("studyPick", () => study && !study.rev && study.back == null ? spot("today") : null, was => settle("today", was));
   RD.wrap("pick", () => { if (!session) return null; const id = session.ids[session.pos]; return { id, fresh: session.mode !== "practice" || session.picks[id] === undefined }; },
@@ -9893,6 +9954,57 @@ fromHash();
   queueMicrotask(() => RD.boot());   // after the rest of this script: the extras below have registered by the first paint
   requestAnimationFrame(() => { seenView = view; arrive(view); dayRing(true); gauges(true); if (RD.full()) document.querySelectorAll(".rdbrand .rdlogo").forEach(l => flash(l, "draw", 1400)); const ex = document.getElementById("rd-exam"); if (ex) flash(ex, "rd-in", 1200); });
 })();
+/* ================= design layer — the phone's back gesture (and the browser's Back button) ================= */
+/* On hne.health, Back closes what is open before it leaves the page: the search, Settings (a step at a time on a phone,
+   as its own back arrow does), a dialog, a figure, a confirm, then a session or Today's study session (as the header's
+   X does, so a sitting with questions left still asks first), then a session's results. Only then does it leave.
+   How: while anything is open, one history entry of our own sits on top ({rdBack: 1}, same address). Back takes it off,
+   and the page closes the top thing in its place, then puts the entry back if anything is still open. When things close
+   another way, the entry is taken off again quietly, so Back never needs two presses.
+   Only on the web page in a window of its own. The claude.ai artifact runs in a frame whose history is the Claude app's,
+   where this was never testable: there it does nothing, and Back behaves as it always has. */
+(function(){
+  const RD = window.RD;
+  if (!RD || !WEB || window.top !== window || !window.history || !history.pushState) return;
+  // our entries share one address and one document: a step between them must never move the page (the browser would put
+  // the window back where it was when the entry was made, which with Settings › Display's window scrolling is a jump)
+  try { history.scrollRestoration = "manual"; } catch(e){}
+  const mine = s => !!(s && s.rdBack);
+  if (mine(history.state)) try { history.replaceState(null, "", location.href); } catch(e){}   // a reload while one was on top: it is just the page now
+  const overlay = () => !!(document.querySelector(".dlg:not(.m-ghost), .confirmdlg, .zoomer, .dtpop, .revdlg") || (RD.settingsOpen && RD.settingsOpen()) || RD.isOpen(document.querySelector(".rdpal")));
+  const running = () => (view === "practice" && !!session) || (view === "today" && !!study);
+  const open = () => { try { return overlay() || running(); } catch(e){ return false; } };
+  let armed = false, skip = 0;
+  function sync(){
+    if (open()){ if (!armed){ try { history.pushState({ rdBack: 1 }, "", location.href); armed = true; } catch(e){} } }
+    else if (armed){ armed = false; if (mine(history.state)){ skip++; history.back(); } }   // only our own entry; anything newer (a link to a question) is left alone
+  }
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; sync(); }); };
+  // the top thing, closed the way its own close does it
+  function closeTop(){
+    if (overlay()){ const a = document.activeElement, t = a && a !== document.body && a.isConnected ? a : document.body;
+      t.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true })); return; }
+    const sec = document.getElementById("v-" + view);
+    if (view === "practice" && session && session.pos >= session.ids.length){ session = null; renderPractice(); pageTo({ top: 0 }); return; }   // the results: as "New session"
+    if (view === "today" && study && study.pos >= study.items.length && study.back == null){ study = null; renderToday(); pageTo({ top: 0 }); return; }   // as "Back to today"
+    const x = sec && (sec.querySelector(":scope > .runbar .rdrb-x") || [...sec.querySelectorAll(":scope > .runbar > .chip")].find(c => /^End session/.test(c.textContent.trim())));
+    if (x) x.click();
+  }
+  window.addEventListener("popstate", e => {
+    if (skip){ skip--; return; }
+    if (mine(e.state)){ armed = true; return; }   // back onto our entry from a newer one (a question's link): nothing to close yet
+    if (!armed) return;
+    armed = false;
+    try { closeTop(); } catch(err){}
+    later();   // the entry goes back on at once if anything is still open (a dialog that is playing its way out no longer counts)
+  });
+  new MutationObserver(later).observe(document.body, { childList: true });
+  new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  const pal = document.querySelector(".rdpal"); if (pal) new MutationObserver(later).observe(pal, { attributes: true, attributeFilter: ["hidden", "class"] });
+  RD.on("rendered", later); RD.on("open", later); RD.wrap("show", null, later);
+  RD.backArmed = () => armed;   // for the tests
+})();
 /* x-begin 00_base */
 /* ---------------- extras — the registry that features added after v34 plug into (read guides/extras_GUIDE.md in the kit) ----------------
    A feature added after v34 is one self-contained section below this one. It registers itself with RD.x.add() and
@@ -10036,7 +10148,12 @@ fromHash();
   X.LOG = [
     { v: "1.1.0", when: "November 2026", title: "Choose which papers count", parts: [
       ["New", [
-        { t: "Papers that count toward yield", d: "Today › Your plan can count all papers (as before), only the most recent 3, 5 or 7 years, or the papers you choose. Yield, the order of new cards, readiness, Repeats and how often a curriculum point was examined then use only those papers. Every question stays in your plan, practice and Past papers; papers that don’t count are shown faint. A paper added to the bank later counts by itself, and the setting travels with your plan when you sync." }]]] },
+        { t: "Papers that count toward yield", d: "Today › Your plan can count all papers (as before), only the most recent 3, 5 or 7 years, or the papers you choose. Yield, the order of new cards, readiness, Repeats and how often a curriculum point was examined then use only those papers. Every question stays in your plan, practice and Past papers; papers that don’t count are shown faint. A paper added to the bank later counts by itself, and the setting travels with your plan when you sync." }]],
+      ["Fixed", [
+        "On a phone at hne.health, the back gesture closes what is open first: a dialog, a Settings page, the search, then a session and its results. Only then does it leave the page.",
+        "On a tablet, a session's question no longer sits flush under its header, and the buttons at the foot of the question stay still when the page bounces at the end of a scroll.",
+        "In exam mode on a wide screen, picking or flagging an answer keeps the question where you had scrolled it.",
+        "On a phone, the tags above a question take two lines at most, so every question starts at the same height. A row with more than fits scrolls sideways, and each tag you can tap is easier to hit."]]] },
     { v: "1.0.0", when: "November 2026", title: "A home of its own", parts: [
       ["New", [
         { t: "The bank on the web", d: "The bank now also lives at hne.health. It opens without an account, works offline, and can be installed on a phone or computer like an app. Move your progress there with a sync code." },
