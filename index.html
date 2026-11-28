@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Practice questions, spaced review and a study plan for the RACP Divisional Written Examination."><meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1318" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-title" content="Bank Beta"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="web.css"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>window.BANK_PLATFORM="web"</script></head><body>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":8,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"b3fdd8fe5c8b"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.1.0","beta":9,"base":"1.0.0","baseId":"79252fe5c9d7ec577aaf5b9e3ed800f7012831a38b67571a2c4b63c2db948db0","built":"2026-11-28","src":"30a2402c0f28"}</script>
 <script id="bank-beta">
 /* ================= the beta tools: only a beta page carries this script (app/beta/README.md) =================
    tools/build.py puts it after the build stamp of a page stamped "beta"; tools/channel.py leaves it out of the build id
@@ -2595,21 +2595,8 @@ html.rd .xnews-foot .rds-link{display:inline-flex;width:auto;padding:0;margin:0}
 html.rd .dlg.xstage:focus{outline:0}
 /* an older optional part switched off in Extras */
 html.x-noai .ai,html.has-ai.x-noai .ai,html.has-ai.x-noai .ai.row{display:none!important}
-/* the presets: a three-stop slider */
-html.rd .xlevel{--l:1;padding:6px 4px 2px}
-html.rd .xlevel-track{position:relative;height:28px;margin:0 16.66%;cursor:pointer;touch-action:none}
-html.rd .xlevel-track::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:99px;background:var(--bubble)}
-/* the thumb and the fill move together, the way the bank's other markers do (.rdglide): no spring */
-html.rd .xlevel-fill{position:absolute;left:0;top:12px;height:4px;border-radius:99px;background:var(--accent);width:calc(var(--l)*50%);transition:width var(--d-page) var(--e-move)}
-html.rd .xlevel-thumb{position:absolute;top:2px;left:calc(var(--l)*50%);width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--sheet);border:2px solid var(--accent);box-shadow:var(--lift);transition:left var(--d-page) var(--e-move)}
-html.rd .xlevel[data-l="-1"] .xlevel-thumb{opacity:0}
-html.rd .xlevel[data-l="-1"] .xlevel-fill{width:0}
-html.rd[data-fx="off"] .xlevel-fill,html.rd[data-fx="off"] .xlevel-thumb{transition:none}
-html.rd .xlevel-stops{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:2px}
-html.rd .xlevel-stops button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--muted);padding:8px 4px;min-height:40px;border-radius:10px;cursor:pointer}
-html.rd .xlevel-stops button[aria-checked="true"]{color:var(--ink)}
-html.rd .xlevel-stops button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-html.rd .xlevel-say{margin:6px 0 0;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.45;min-height:2.9em}
+/* the presets: the same three-way choice as Settings › Display (.rdseg in design/10-shell.css), with a line under it */
+html.rd .xlevel-say{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45;min-height:2.9em}
 /* What's new and the version history */
 html.rd .xlog-parts{display:flex;flex-direction:column;gap:14px}
 html.rd .xlog-part>.eyebrow{margin:0 0 6px}
@@ -3548,7 +3535,7 @@ html.rd:not([data-fx="off"]) .rd-undo .opt[data-was="w"] .k{animation:rdUnWk cal
 /* ---------------- phones: the tags above the question take two lines at most, and each tappable one is 40 px tall
    to a finger ----------------
    The topic row and the "Recalled in" row each stay on one line and scroll sideways when they hold more than fits
-   (faded at the edge while there is more: .rdmore-r, set by script), so every question's stem starts at the same height
+   (with a small arrow at the edge while there is more: 080 and design/45-row-cue.js), so every question's stem starts at the same height
    instead of after two to four lines of tags. A finger gets 40 px of height on every tag and toggle in them: each row
    is a scroller 40 px tall that gives the room back with negative margins, so nothing moves, and the rows are far
    enough apart that no two hit areas meet. */
@@ -3557,7 +3544,6 @@ html.rd:not([data-fx="off"]) .rd-undo .opt[data-was="w"] .k{animation:rdUnWk cal
   html.rd section>.runbar~.card>:is(.row:first-child,.recrow)::-webkit-scrollbar{display:none}
   html.rd section>.runbar~.card>:is(.row:first-child,.recrow)>*{flex:none}
   html.rd section>.runbar~.card>:is(.row:first-child,.recrow) .tag{max-width:none;overflow:visible}
-  html.rd section>.runbar~.card>:is(.row:first-child,.recrow).rdmore-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
 }
 @media (max-width:640px){
   html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow){padding-block:9px;align-items:center}
@@ -3566,43 +3552,43 @@ html.rd:not([data-fx="off"]) .rd-undo .opt[data-was="w"] .k{animation:rdUnWk cal
   html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow) :is(button,.tag){position:relative}
   html.rd.rd-nohover section>.runbar~.card>:is(.row:first-child,.recrow) button::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:40px;translate:0 -50%}
 }
-/* ---------------- phones: a row that scrolls sideways runs to the edges of the screen, and an iPhone's date field
-   fits its card ----------------
-   Today's chips under Study now, Practice's quick starts and a session's tag rows scroll sideways on a phone. Each one
-   reaches out of its card and the page's margin to both edges of the screen, and is padded back by the same amount, so
-   its first and last items still line up with the card at rest and slide out to the edge as it scrolls. Margins and
-   padding in % are of the card's inner width, so 50% - 50vw is exactly the distance from it to the screen's edge
-   while the card is centred, as it is on every phone layout. A row that snaps (Practice's) needs the same distance as
-   its snap padding, where % would be of the row itself, so the card is a size container and the row uses 100cqw.
+/* ---------------- phones: a row that scrolls sideways is cut off by the edge of its card, with a small arrow while
+   there is more; an iPhone's date field fits its card ----------------
+   Today's chips under Study now, Practice's quick starts and a session's tag rows scroll sideways on a phone. the owner
+   (28 Nov 2026, replacing 1.1.0-beta.4's rows that ran to both edges of the screen, B8): each row runs to the inner
+   edge of its card's border and is cut off there, padded back by the card's own padding so its first item lines up
+   with the card at rest. A session's card is the width of the screen, so its tag rows end at the screen's edge.
+   While more is out of view to the right, a small round arrow sits at that edge (.rdcue, added by
+   app/js/design/45-row-cue.js, which also sets .rdmore-r); tapping it scrolls on. No fade: the owner turned fades down
+   for the scrolling cards.
    Safari on an iPhone sizes a date field without counting its padding and border, and centres its text, so the field
    stuck out of its card by about 27 px (Settings › Study plan › Exam date). Drawn without the system's own look, it
    counts them like every other field; the date sits on the left like a select's value, and the picker still opens. */
 @media (max-width:640px){
-  html.rd .rdhero>.row,
-  html.rd .rdquick>.row,
+  html.rd .rdhero>.row{margin-inline:-16px!important;padding-inline:16px}
   html.rd section>.runbar~.card>:is(.row:first-child,.recrow){margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;padding-inline:calc(50vw - 50%)}
-  html.rd .rdquick{container-type:inline-size}
-  html.rd .rdquick>.row{scroll-padding-inline:calc(50vw - 50cqw)}
+  html.rd :is(.rdhero>.row,.rdquick>.row,section>.runbar~.card>.row:first-child,section>.runbar~.card>.recrow)>.rdcue{display:flex}
 }
+html.rd .rdcue{display:none;position:sticky;right:-10px;z-index:2;flex:none;align-self:center;align-items:center;justify-content:center;width:26px;height:26px;margin-left:-26px;scroll-snap-align:none;
+  border-radius:50%;background:var(--sheet);border:1px solid var(--rule);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.14);opacity:0;pointer-events:none;cursor:pointer;
+  transition:opacity var(--d-fast) ease}
+html.rd .rdcue .rdicon{width:14px;height:14px}
+html.rd section>.runbar~.card>:is(.row:first-child,.recrow)>.rdcue{width:22px;height:22px;margin-left:-22px}
+html.rd .rdmore-r>.rdcue{opacity:1;pointer-events:auto}
 @supports (-webkit-touch-callout:none){
   html.rd input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:44px;text-align:left}
   html.rd input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 }
-/* ---------------- a long question on a wide screen: one page scroll (docs/BUGS.md B13; 20-layout.js fitTwo) ----------------
-   the owner's design (28 Nov 2026). The question reads in the page and owns its one scrollbar; its actions stay docked at
-   the foot of the screen. The side column is pinned beside it; an explanation longer than the screen scrolls by itself
-   under the pointer, with no scrollbar shown, a fade at its foot while there is more (.rdmore-b), and no spilling into
-   the page. Its height is set from where it sits (20-layout.js). A question that fits on the screen (.rd2xpage) is
-   pinned instead, and the explanation reads in the page. The page ends 16 px under the question: the larger room under
-   the content only let it slide and show empty space. */
+/* ---------------- a long question on a wide screen: one page scroll moves both cards (docs/BUGS.md B13, B17; 20-layout.js) ----------------
+   the owner's choice (28 Nov 2026). Neither card scrolls inside itself: both read in the page, with its one scrollbar, and
+   each is sticky so that it holds once its end is on the screen (20-layout.js sets its top or bottom, and the margin
+   that remembers where it is held). A card cut off by the screen simply runs to the screen's edge: no fade. The
+   question's actions stay docked at the foot of the screen. The page ends 16 px under the taller card. */
 @media (min-width:1180px){
   html.rd[data-rdmode="run"] body:has(.rd2:not(.rd2under)){--pb:16px}
-  html.rd .rd2:not(.rd2under):not(.rd2xpage)>.rd2q{position:static;max-height:none;overflow:visible;overflow-x:clip}
-  html.rd .rd2:not(.rd2under):not(.rd2xpage)>.rd2q .rdact{border-radius:0 0 var(--r-lg) var(--r-lg)}
-  html.rd .rd2:not(.rd2under):not(.rd2xpage)>.rd2x{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
-  html.rd .rd2:not(.rd2under):not(.rd2xpage)>.rd2x::-webkit-scrollbar{display:none}
-  html.rd .rd2:not(.rd2under)>.rd2x.rdmore-b{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
-  html.rd .rd2.rd2xpage>.rd2q{max-height:none;overflow-y:visible}
+  html.rd .rd2:not(.rd2under)>.rd2q{position:sticky;top:16px;max-height:none;overflow:visible;overflow-x:clip}
+  html.rd .rd2:not(.rd2under)>.rd2q .rdact{border-radius:0 0 var(--r-lg) var(--r-lg)}
+  html.rd .rd2:not(.rd2under)>.rd2x{position:sticky;top:16px}
 }
 </style>
 
@@ -9168,7 +9154,8 @@ fromHash();
      isOpen(el)                     shown and not on its way out
      swap(el, dir, kids)            content replaced in place arrives from "fwd", "back", "up" or "down"
      expand(el) / collapse(el, fn)  a block opens or closes in the flow of the page; what follows moves with it
-     flip(els, change)              run a layout change; the listed elements glide from where they were
+     flip(els, change, token, held) run a layout change; the listed elements glide from where they were (those in
+                                    held carry something fixed to the screen, so they glide by their offset instead)
      pulse(el, cls, ms)             a one-off emphasis class (a pop, a bump), removed when it has played
      stagger(nodes, cap)            number children (--i) so a recipe can arrive in order
      ms(token) / ease(name)         a token's value at the current level, for the rare hand-written animation
@@ -9248,13 +9235,21 @@ fromHash();
   };
 
   // ---- position: make a layout change, and the listed elements glide from where they were (first, last, invert, play) ----
-  M.flip = function(els, change, token){
-    els = (els || []).filter(Boolean); const first = M.on() ? els.map(e => e.getBoundingClientRect()) : null; change(); if (!first) return;
+  // A transform gives fixed descendants a new frame (they would travel with it), so an element that holds something fixed
+  // to the screen (a phone's or tablet's session card, with its actions) is listed in `held` and glides by its offset
+  // instead (position: relative; top / left), which moves its box and its flow but leaves its fixed children where they are.
+  M.flip = function(els, change, token, held){
+    els = (els || []).filter(Boolean); held = held || []; const first = M.on() ? els.map(e => e.getBoundingClientRect()) : null; change(); if (!first) return;
     const d = els.map((e, i) => { const last = e.getBoundingClientRect(); return { x: first[i].left - last.left, y: first[i].top - last.top }; });
-    els.forEach((e, i) => { let x = d[i].x, y = d[i].y;
-      for (let p = e.parentNode; p && p.nodeType === 1; p = p.parentNode){ const j = els.indexOf(p); if (j >= 0){ x -= d[j].x; y -= d[j].y; break; } }   // something inside a moving thing only makes up the difference
+    const opts = { duration: M.ms(token || "page"), easing: M.ease("move") };
+    els.forEach((e, i) => { let x = d[i].x, y = d[i].y; const fixed = getComputedStyle(e).position === "fixed";
+      for (let p = e.parentNode; p && p.nodeType === 1; p = p.parentNode){ const j = els.indexOf(p); if (j >= 0){ if (!(fixed && held.includes(p))){ x -= d[j].x; y -= d[j].y; } break; } }   // something inside a moving thing only makes up the difference (a fixed child of a held one is not carried by it)
       if (Math.abs(x) < .5 && Math.abs(y) < .5) return;
-      play(e, [{ transform: "translate(" + x + "px," + y + "px)" }, { transform: "translate(0,0)" }], { duration: M.ms(token || "page"), easing: M.ease("move") }); });
+      if (!held.includes(e)){ play(e, [{ transform: "translate(" + x + "px," + y + "px)" }, { transform: "translate(0,0)" }], opts); return; }
+      const st = getComputedStyle(e).position === "static"; if (st) e.style.position = "relative";
+      const an = play(e, [{ left: x + "px", top: y + "px" }, { left: "0px", top: "0px" }], opts);
+      if (!an){ if (st) e.style.position = ""; return; }
+      an.onfinish = an.oncancel = () => { if (st && !e.getAnimations().length) e.style.position = ""; }; });
   };
 
   // ---- <details> open and close with their height, the same in every browser ----
@@ -9441,7 +9436,9 @@ fromHash();
     on = !!on; if (H.classList.contains("rd-bars") === on) return;
     const sec = document.getElementById("v-" + view), bar = sec && sec.querySelector(":scope > .runbar"), card = sec && sec.querySelector(":scope > .runbar ~ .card");
     const dock = card && card.querySelector(":scope > .rdact"), pinned = !!dock && getComputedStyle(dock).position === "fixed";
-    RD.motion.flip(pinned ? [bar].concat(kids(card).filter(c => c !== dock), dock) : [bar, card, dock], () => H.classList.toggle("rd-bars", on));
+    // the card glides with the bars, its top edge too (B18: it used to stay put while only its contents moved, so its
+    // edge jumped). A card holding fixed actions glides by its offset, which leaves them on the screen.
+    RD.motion.flip([bar, card, dock], () => H.classList.toggle("rd-bars", on), "page", pinned ? [card] : []);
     document.querySelectorAll(".rdmore").forEach(b => b.setAttribute("aria-pressed", !on));
   };
   const iconBtn = (cls, icon, label, fn, off) => { const b = mk("button", "rdiconbtn rdrb " + cls, RD.icon(icon)); b.type = "button"; b.setAttribute("aria-label", label); b.title = label; if (off) b.disabled = true; else b.addEventListener("click", fn); return b; };
@@ -9487,10 +9484,9 @@ fromHash();
       const rp = foot.querySelector(".rptbtn"); if (rp){ let row = rp.closest(".rptrow"); if (!row || row === foot){ row = mk("div", "rptrow"); rp.style.marginLeft = ""; row.appendChild(rp); } row.classList.add("rdrpt"); foot.before(row); }
       const hint = [...foot.querySelectorAll("span.muted.mono")].find(x => /^Choose an answer/.test(x.textContent)); if (hint){ hint.textContent = "Choose an answer"; hint.classList.add("rdhint"); }
     }
-    // phones: the tag rows above the question stay on one line each and scroll sideways; the edge fades while there is more
-    if (small.matches) card.querySelectorAll(":scope > .row:first-child, :scope > .recrow").forEach(r => {
-      const more = () => r.classList.toggle("rdmore-r", r.scrollLeft + r.clientWidth < r.scrollWidth - 2);
-      more(); r.addEventListener("scroll", more, { passive: true }); });
+    // phones: the tag rows above the question stay on one line each and scroll sideways, with a small arrow while there
+    // is more (design/45-row-cue.js)
+    if (small.matches && RD.rowCues) RD.rowCues();
     // a rating's number key is no use without a keyboard: phones, and any screen whose pointer is a finger
     if (foot && foot.classList.contains("rdact") && (small.matches || H.classList.contains("rd-nohover"))) foot.querySelectorAll(".gbtn > span").forEach(x => { const t = x.textContent.replace(/^(?:\d|enter|space)\s*·\s*/i, ""); if (t !== x.textContent) x.textContent = t; });
     marks(card); takeHome(card);
@@ -9945,39 +9941,51 @@ fromHash();
   RD.wrap("record", i => { try { return { k: Q[i].k, was: lastRight(i) }; } catch(e){ return null; } }, (b, a) => { if (!b) return;
     if (a[1] && b.was === false){ RD.fixed.add(b.k); const host = view === "practice" && session ? session : view === "today" && study ? study : null; if (host) host._rdFixed = (host._rdFixed || 0) + 1; } else RD.fixed.delete(b.k); });
 
-  // ---- a long question on a wide screen: one page scroll (docs/BUGS.md B13; 090-two-panes.css) ----
-  // the owner's design (28 Nov 2026): the page's one scrollbar belongs to the question, which reads in the page with no
-  // scrollbar of its own; the wheel anywhere moves it. The side column (the score, then the explanation) is pinned beside
-  // it, so answering moves nothing: the explanation opens at its top and your pick stays where it was. An explanation
-  // longer than the screen scrolls by itself under the pointer, or by the arrow and Page keys once answered, with no
-  // scrollbar shown, a fade at its foot while there is more, and never spilling over into the page. A question that fits
-  // on the screen hands the page to the explanation instead (.rd2xpage): the question is pinned and the explanation reads
-  // in the page. "Explanation under the question" (.rd2under) has its own layout and is untouched.
+  // ---- a long question on a wide screen: one page scroll moves both cards (docs/BUGS.md B13, B17; 090-two-panes.css) ----
+  // the owner's choice (28 Nov 2026): no card scrolls inside itself and there is no fade. The page's one scroll, from the
+  // wheel anywhere or the keys, moves both cards together; a card holds where it is once its end in the direction you
+  // are scrolling is on the screen (its foot when it is taller than the screen, its top when it fits), while the other
+  // carries on, so the taller card sets how far the page goes and a cut-off card simply runs off the screen's edge.
+  // Answering moves nothing: the side column is holding at the top beside you, so the explanation opens there. Each
+  // card is `position: sticky`; its margin-top remembers where it is held, and only a change of direction (or a card
+  // changing size, or being drawn again) moves that memory, so the scrolling itself is the browser's, frame for frame.
+  // "Explanation under the question" (.rd2under) has its own layout and is untouched.
   const twoOf = () => { if (!RD.wide.matches || H.dataset.rdmode !== "run") return null; const sec = document.getElementById("v-" + view);
     const two = sec && sec.querySelector(".rd2:not(.rd2under)"); return two ? { sec, two, q: two.querySelector(":scope > .rd2q"), x: two.querySelector(":scope > .rd2x") } : null; };
-  function fitTwo(){
-    const w = twoOf(); if (!w || !w.q || !w.x) return; const { two, q, x } = w;
-    const top = two.getBoundingClientRect().top + pageY(), fits = q.offsetHeight <= innerHeight - top - 16;
-    if (two.classList.contains("rd2xpage") !== fits) two.classList.toggle("rd2xpage", fits);
-    const h = fits ? "" : Math.max(160, Math.floor(innerHeight - Math.max(16, x.getBoundingClientRect().top) - 16)) + "px";
-    if (x.style.maxHeight !== h) x.style.maxHeight = h;
-    x.classList.toggle("rdmore-b", !fits && x.scrollTop + x.clientHeight < x.scrollHeight - 2);
-  }
-  RD.fitTwo = fitTwo;
-  let fitQ = 0; const fitSoon = () => { if (!fitQ) fitQ = requestAnimationFrame(() => { fitQ = 0; fitTwo(); }); };
-  window.addEventListener("scroll", fitSoon, { capture: true, passive: true }); window.addEventListener("resize", fitSoon);
-  const fitRO = window.ResizeObserver ? new ResizeObserver(fitSoon) : null;
-  RD.on && RD.on("rendered", () => { const w = twoOf(); if (fitRO){ fitRO.disconnect(); if (w && w.q && w.x){ fitRO.observe(w.q); fitRO.observe(w.x); } } fitTwo(); fitSoon(); });
-  // the arrow and Page keys read the explanation once you have answered, while it is longer than its space
-  const STEP = { ArrowDown: 1, ArrowUp: -1, PageDown: 2, PageUp: -2, End: 3, Home: -3 };
-  document.addEventListener("keydown", e => {
-    const k = STEP[e.key]; if (!k || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || document.querySelector(".dlg,.revdlg")) return;
-    const a = document.activeElement; if (a && a !== document.body && a.matches("input,select,textarea,[contenteditable]")) return;
-    const w = twoOf(); if (!w || !w.x || !w.x.querySelector(".rd2b") || w.two.classList.contains("rd2xpage") || (a && a !== document.body && !w.sec.contains(a))) return;
-    const x = w.x; if (x.scrollHeight - x.clientHeight < 2) return;
-    const by = Math.abs(k) === 1 ? 48 : Math.abs(k) === 2 ? x.clientHeight * 0.85 : x.scrollHeight;
-    x.scrollBy({ top: Math.sign(k) * by, behavior: RD.moving() ? "smooth" : "instant" }); e.preventDefault();
-  });
+  const GAP = 16; let dir = 1, lastY = 0, seen = null;
+  const colsOf = two => [two.querySelector(":scope > .rd2q"), two.querySelector(":scope > .rd2x")].filter(Boolean);
+  // where each card's top is now, from the top of the two columns
+  const offsOf = two => { const t = two.getBoundingClientRect().top; return colsOf(two).map(c => c.getBoundingClientRect().top - t); };
+  const put = (n, k, v) => { if (n.style[k] !== v) n.style[k] = v; }, px = v => v > 0.5 ? Math.round(v) + "px" : "";
+  // Each card stays where it is now (at offsets `o`), held by the rule for the direction of travel. Scrolling down, a
+  // card's margin-top is its place and it sticks once its foot reaches the foot of the screen (or its top the top, when it
+  // fits). Scrolling up, it sticks once its top reaches the top of the screen; its place is kept by a margin-bottom (a
+  // sticky card cannot move up into its own top margin), and the columns keep their length so the page does not shrink
+  // under you; it lets go of that length as you go back down.
+  function place(two, o, turned){ const cs = colsOf(two); if (cs.length < 2) return; o = o && o.length === cs.length ? o : offsOf(two);
+    const V = innerHeight, hs = cs.map(c => c.offsetHeight), t0 = two.getBoundingClientRect().top, E0 = Math.max(two.offsetHeight, ...cs.map((c, j) => o[j] + hs[j]));
+    // on a change of direction the cards are placed from where they were a step ago, as if the new rule had held through
+    // the step, and a step that went past where a card holds (a long jump of the wheel or the keys) leaves it where it
+    // holds; otherwise (a card drawn again or changing size) each card stays exactly where it was, and holds
+    // there if that is short of its usual hold, so answering never moves the question under your eyes
+    o = o.map((v, j) => { const y = t0 + v, at = !turned ? y : dir > 0 ? Math.max(y, Math.min(GAP, V - GAP - hs[j])) : Math.min(y, Math.max(GAP, t0));
+      return Math.max(0, Math.min(at - t0, E0 - hs[j])); });
+    if (dir > 0){ put(two, "minHeight", "");
+      cs.forEach((c, j) => { put(c, "marginTop", px(o[j])); put(c, "marginBottom", ""); put(c, "top", Math.round(Math.min(GAP, V - GAP - hs[j], t0 + o[j])) + "px"); }); }
+    else { const E = E0; put(two, "minHeight", Math.ceil(E) + "px");
+      cs.forEach((c, j) => { put(c, "marginTop", ""); put(c, "marginBottom", px(E - hs[j] - o[j])); put(c, "top", Math.round(Math.max(GAP, t0 + o[j])) + "px"); }); }
+    seen = offsOf(two); }
+  const pinTwo = place;
+  function fitTwo(){ const w = twoOf(); if (w && w.q && w.x) place(w.two, seen); }
+  RD.fitTwo = fitTwo; RD.twoOffs = two => two && !two.classList.contains("rd2under") && RD.wide.matches ? offsOf(two) : null;
+  RD.twoPin = (two, at) => { if (two && !two.classList.contains("rd2under") && RD.wide.matches) pinTwo(two, at); };
+  window.addEventListener("scroll", e => { const y = pageY(), d = Math.sign(y - lastY); lastY = y; const w = twoOf(); if (!w || !w.q || !w.x) return;
+    if (d && d !== dir){ dir = d; place(w.two, seen, true); } else seen = offsOf(w.two); }, { capture: true, passive: true });
+  window.addEventListener("resize", () => { const w = twoOf(); if (w) pinTwo(w.two, seen); });
+  // a card that changes size (the explanation arriving, a note opening) keeps the place it was seen at
+  const fitRO = window.ResizeObserver ? new ResizeObserver(() => { const w = twoOf(); if (w) pinTwo(w.two, seen); }) : null;
+  RD.on && RD.on("rendered", () => { const w = twoOf(); lastY = pageY(); if (fitRO){ fitRO.disconnect(); if (w && w.q && w.x){ fitRO.observe(w.q); fitRO.observe(w.x); } }
+    if (w && w.q && w.x) place(w.two, offsOf(w.two)); });
 
   // ---- wire the app's renders ----
   const DEC = { renderPractice: decoratePractice, renderToday: decorateToday, renderProgress: decorateProgress, renderHistory: decorateHistory, renderBrowse: decorateBrowse, renderCurriculum: decorateCurriculum };
@@ -10547,9 +10555,15 @@ fromHash();
   const shownNow = v => { try { if (v === "practice") return session && session.pos < session.ids.length ? { s: session, id: session.ids[session.pos] } : null;
     return study && study.pos < study.items.length ? { s: study, id: study.back != null ? "back:" + study.back : study.pos + ":" + study.items[study.pos].k } : null; } catch(e){ return null; } };
   [["renderPractice", "practice"], ["renderToday", "today"]].forEach(([fn, v]) => RD.wrap(fn,
-    () => { const of = paneOf[v], two = document.querySelector("#v-" + v + " .rd2"); return two && of ? { of, at: PANES.map(c => (two.querySelector(":scope > " + c) || {}).scrollTop || 0) } : null; },
-    b => { const of = shownNow(v); paneOf[v] = of;
-      if (!b || !of || of.s !== b.of.s || of.id !== b.of.id) return; const two = document.querySelector("#v-" + v + " .rd2"); if (!two) return;
+    () => { const of = paneOf[v], sec = document.getElementById("v-" + v), two = sec && sec.querySelector(".rd2"); if (!two || !of) return null;
+      // on a wide screen the cards are held in the page (20-layout.js): the page keeps its length while they are rebuilt
+      const off = RD.twoOffs ? RD.twoOffs(two) : null; if (off){ sec.style.minHeight = sec.offsetHeight + "px"; }
+      return { of, sec, off, at: PANES.map(c => (two.querySelector(":scope > " + c) || {}).scrollTop || 0) }; },
+    b => { const of = shownNow(v); paneOf[v] = of; const same = b && of && of.s === b.of.s && of.id === b.of.id;
+      const two = document.querySelector("#v-" + v + " .rd2");
+      if (b && b.off && two && RD.twoPin) RD.twoPin(two, same ? b.off : [0, 0]);
+      if (b && b.sec) b.sec.style.minHeight = "";
+      if (!same || !two) return;
       PANES.forEach((c, j) => { const n = two.querySelector(":scope > " + c); if (n && b.at[j]) n.scrollTop = b.at[j]; }); }));
   RD.wrap("pick", () => session && session.mode === "practice" && session.picks[session.ids[session.pos]] === undefined ? spot("practice") : null, was => settle("practice", was));
   RD.wrap("studyPick", () => study && !study.rev && study.back == null ? spot("today") : null, was => settle("today", was));
@@ -10766,6 +10780,30 @@ fromHash();
   RD.on("rendered", later); RD.on("open", later); RD.wrap("show", null, later);
   RD.backArmed = () => armed;   // for the tests
 })();
+/* ---- phones: a row that scrolls sideways shows a small round arrow at its right edge while more is out of view ----
+   Today's chips under Study now, Practice's quick starts and a session's two tag rows (cut off by their card's edge:
+   app/css/polish/080-phone-rows-in-card.css). The arrow is the row's last item, held at the row's right edge
+   (position: sticky; -10px less the row's 16 px padding puts it 6 px from the edge); .rdmore-r on the row shows it. Tapping it scrolls the row on by most of its width. It is hidden
+   from screen readers and the keyboard: Tab already brings each item into view. Rows are drawn again often, so every
+   change to the page is looked over once a frame. */
+(function(){
+  const SEL = ".rdhero>.row, .rdquick>.row, section>.runbar~.card>.row:first-child, section>.runbar~.card>.recrow";
+  const more = r => r.classList.toggle("rdmore-r", r.scrollLeft + r.clientWidth < r.scrollWidth - 2);
+  const fit = r => {
+    if (!r.querySelector(":scope>.rdcue")){
+      const c = document.createElement("span"); c.className = "rdcue"; c.setAttribute("aria-hidden", "true"); c.innerHTML = RD.icon("chev");
+      c.addEventListener("click", e => { e.stopPropagation(); r.scrollBy({ left: Math.round(r.clientWidth * .7), behavior: document.documentElement.dataset.fx === "off" ? "auto" : "smooth" }); });
+      r.appendChild(c);
+    }
+    if (!r.__cue){ r.__cue = 1; r.addEventListener("scroll", () => more(r), { passive: true }); }
+    more(r);
+  };
+  let q = 0; const soon = () => { if (!q) q = requestAnimationFrame(() => { q = 0; document.querySelectorAll(SEL).forEach(fit); }); };
+  RD.rowCues = () => document.querySelectorAll(SEL).forEach(fit);
+  new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+  addEventListener("resize", soon);
+  soon();
+})();
 /* x-begin 00_base */
 /* ---------------- extras — the registry that features added after v34 plug into (read guides/extras_GUIDE.md in the kit) ----------------
    A feature added after v34 is one self-contained section below this one. It registers itself with RD.x.add() and
@@ -10954,15 +10992,17 @@ fromHash();
         "On a phone, the tags above a question take two lines at most, so every question starts at the same height. A row with more than fits scrolls sideways, and each tag you can tap is easier to hit.",
         { d: "On an iPhone, the exam date in Settings › Study plan fits its card.", go: () => RD.openSettings("plan", { find: "Exam date" }) },
         "A “new” dot on More ways to study goes as soon as you open it.",
-        "On a phone, rows that scroll sideways run to the edges of the screen.",
+        "On a phone, a row that scrolls sideways, such as the chips under Study now, stops at the edge of its card, and a small arrow at that edge shows there is more. Tap the arrow or swipe to see the rest.",
         "The share of questions seen, under the days to your exam, keeps up as you answer, load progress from a file or sync code, or change your exam date. It used to change only when the bank was opened again.",
-        "On a wide screen, a question taller than the screen reads in the page, with one scrollbar: the wheel anywhere moves it, its buttons stay at the foot of the screen, and the page no longer slides to show empty space below. Answering moves nothing: the explanation opens at its top beside your pick. A long explanation scrolls by itself under the pointer, or with the arrow keys, and fades at its foot while there is more.",
+        "On a wide screen, one page scroll moves the question and its explanation together, and neither scrolls inside itself. Each card holds where it is once its end is on the screen while the other carries on, so a card cut off by the screen runs to its edge. Answering moves nothing: the explanation opens at the top of the screen beside your pick.",
         "A word too long for its line, such as a drug combination written with slashes on a narrow phone, breaks onto the next line instead of running past its card.",
         "At hne.health, a first visit no longer reloads itself a moment after it opens.",
         "Pharm & tox slides kept in your account join the bank quietly. The notice at the foot of the screen, which came up every time the bank opened, is gone.",
         "On a wide screen, an “are you sure?” is a small box in the middle of the screen again, not a panel the full height of the window.",
+        "On a phone or tablet, going full screen in a session or bringing the bars back moves the question smoothly with the top bar. The top edge of the card used to jump.",
         "Four corrections to answers and cards: why TAVI is wrong in the heart failure discharge question; the asymptomatic carotid stenosis question and card now carry the CREST-2 trial; the pneumococcal answer before splenectomy names the vaccine adults get since July 2026; and CEA on the carotid card is explained as carotid endarterectomy."]],
       ["Changed", [
+        { d: "In Settings › Extras, Essentials, Balanced and Everything are three buttons like the other choices in Settings, in place of the slider.", go: () => RD.openSettings("extras", { find: "Presets" }) },
         "What's new carries one dot while there is something here you haven't read, and an entry with somewhere to go has Show me. A New mark appears only on what the latest version added, and goes once you have opened it or after two weeks. A first visit has none.",
         "The bank is a smaller download (about 12 MB, from 15.4 MB): its questions travel compressed and unpack as it opens. Every figure is still inside the page, so figures load even offline, and there is room for new papers and images."]]] },
     { v: "1.0.0", when: "November 2026", title: "A home of its own", parts: [
@@ -11081,26 +11121,18 @@ fromHash();
   // ---- Settings › Extras: the presets, then each extra's own switch ----
   function buildExtras(){
     const sx = RD.sx, box = mk("div", "rds-stack xset"), ids = X.ids(), rows = {};
-    const g0 = sx.group("How much do you want on screen?", "None of these is needed to study. Slide to choose how many you want; each one still has its own switch below.", "Presets");
+    const g0 = sx.group("How much do you want on screen?", "None of these is needed to study. Choose how many you want; each one still has its own switch below.", "Presets");
+    // the same three-way choice as Settings › Display (RD.seg): no button is pressed while the switches are your own mix
     const lv = mk("div", "xlevel");
-    lv.innerHTML = '<div class="xlevel-track" aria-hidden="true"><i class="xlevel-fill"></i><i class="xlevel-thumb"></i></div><div class="xlevel-stops" role="radiogroup" aria-label="How many extras">' +
-      X.LEVELS.map(([t], j) => '<button type="button" role="radio" data-l="' + j + '">' + escH(t) + "</button>").join("") + '</div><p class="xlevel-say" aria-live="polite"></p>';
+    lv.innerHTML = '<div class="rdseg xlevel-seg" role="group" aria-label="How many extras">' +
+      X.LEVELS.map(([t], j) => '<button type="button" data-l="' + j + '">' + escH(t) + "</button>").join("") + '</div><p class="xlevel-say" aria-live="polite"></p>';
     g0.body.appendChild(lv); box.appendChild(g0.el);
     const paint = () => { const L = X.level(), n = ids.filter(id => X.on(id)).length;
-      lv.dataset.l = L; lv.style.setProperty("--l", L < 0 ? 0 : L);
-      lv.querySelectorAll("[data-l]").forEach(b => { const on = +b.dataset.l === L; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on || (L < 0 && b.dataset.l === "1") ? 0 : -1; });
+      lv.dataset.l = L;
+      lv.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.l === L ? "true" : "false"));
       lv.querySelector(".xlevel-say").textContent = L < 0 ? "Your own mix: " + n + " of " + ids.length + " on. Choose a preset to go back to it." : X.LEVELS[L][0] + ": " + X.LEVELS[L][1];
       ids.forEach(id => { const r = rows[id]; if (r) r.querySelector(".rds-switch").setAttribute("aria-checked", X.on(id) ? "true" : "false"); }); };
-    const setL = L => { X.setLevel(L); paint(); };
-    lv.addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b) setL(+b.dataset.l); });
-    lv.addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const L = X.level(), to = Math.max(0, Math.min(2, (L < 0 ? 1 : L) + (e.key === "ArrowRight" ? 1 : -1)));
-      e.preventDefault(); setL(to); const b = lv.querySelector('[data-l="' + to + '"]'); if (b) b.focus(); });
-    // dragging along the track goes to the nearest stop
-    const tr = lv.querySelector(".xlevel-track"); let drag = false;
-    const at = e => { const r = tr.getBoundingClientRect(), L = Math.max(0, Math.min(2, Math.round((e.clientX - r.left) / Math.max(1, r.width) * 2))); if (L !== X.level()) setL(L); };
-    tr.addEventListener("pointerdown", e => { drag = true; try { tr.setPointerCapture(e.pointerId); } catch(_){} at(e); });
-    tr.addEventListener("pointermove", e => { if (drag) at(e); });
-    ["pointerup", "pointercancel"].forEach(n => tr.addEventListener(n, () => { drag = false; }));
+    lv.addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b){ X.setLevel(+b.dataset.l); paint(); } });
     [[1, "Balanced adds", "On in Balanced and in Everything."], [2, "Everything adds", "On in Everything only."]].forEach(([tier, title, help]) => {
       const g = sx.group(title, help, title);
       ids.filter(id => X.TIER[id] === tier).forEach(id => { const d = X.by[id] || X.OLD[id]; if (!d) return;
