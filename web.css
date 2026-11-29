@@ -1,6 +1,10 @@
 /* web only: the page does not zoom, as an app does not (Randy, 1.1.0-beta.11): no pinch and no double tap here, and
-   tools/build.py's viewport stops a zoom into a field. A figure zooms in its own viewer (.zoomer, its own pinch). */
-html{touch-action:pan-x pan-y}
+   tools/build.py's viewport stops a zoom into a field. A figure zooms in its own viewer (.zoomer, its own pinch).
+   On every element, not the root alone: WebKit starts an element's touch action again at each element that scrolls
+   (its computeUsedTouchAction), and the body scrolls (html.rd-still), so with the root alone a Safari tab, which
+   ignores maximum-scale, still pinched (B66). :where() keeps it below every other rule (the viewer's none wins);
+   a slider keeps the browser's own. */
+:where(html, html :not(input[type=range])){touch-action:pan-x pan-y}
 /* web only: the "new version" bar */
 .pwa-update{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:10px;
   max-width:calc(100vw - 32px);padding:10px 12px 10px 16px;border-radius:14px;background:var(--ink,#1A222C);color:var(--sheet,#fff);font:500 14px/1.3 Geist,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.25)}
