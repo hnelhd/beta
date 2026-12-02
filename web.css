@@ -1,4 +1,4 @@
-/* web only: the page does not zoom, as an app does not (Randy, 1.1.0-beta.11): no pinch and no double tap here, and
+/* web only: the page does not zoom, as an app does not (the owner, 1.1.0-beta.11): no pinch and no double tap here, and
    tools/build.py's viewport stops a zoom into a field. A figure zooms in its own viewer (.zoomer, its own pinch).
    On every element, not the root alone: WebKit starts an element's touch action again at each element that scrolls
    (its computeUsedTouchAction), and the body scrolls (html.rd-still), so with the root alone a Safari tab, which
