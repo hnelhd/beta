@@ -60,7 +60,7 @@
   <span>gamepads <b id="d-pad">0</b></span>
   <span>TV remote <b id="d-remote">off</b></span>
   <span>screen <b id="d-size"></b></span>
-  <span>pages <b id="d-ver" data-pages="5 Dec 2026 #4">5 Dec 2026 #4</b></span>
+  <span>pages <b id="d-ver" data-pages="5 Dec 2026 #5">5 Dec 2026 #5</b></span>
 </div>
 <script>
 (function () {
@@ -149,12 +149,12 @@
       }
       for (j = 0; j < p.buttons.length; j++) {
         var down = p.buttons[j].pressed || p.buttons[j].value > 0.5;
-        if (down && !s.b[j]) { padLast = ' · last button ' + j; send({ t: 'pad', std: std, b: j }); }
+        if (down && !s.b[j]) { padLast = ' · last button ' + j; send({ t: 'pad', id: p.id, std: std, b: j }); }
         s.b[j] = down;
       }
       for (j = 0; j < p.axes.length; j++) {
         sg = p.axes[j] < -0.5 ? -1 : p.axes[j] > 0.5 ? 1 : 0;
-        if (sg && sg !== s.x[j]) { padLast = ' · last axis ' + j + (sg < 0 ? ' -' : ' +'); send({ t: 'pad', std: std, axis: j, sg: sg }); }
+        if (sg && sg !== s.x[j]) { padLast = ' · last axis ' + j + (sg < 0 ? ' -' : ' +'); send({ t: 'pad', id: p.id, std: std, axis: j, sg: sg }); }
         s.x[j] = sg;
       }
     }
