@@ -20,6 +20,9 @@
   .mute { color:var(--mute); }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   input { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:9em; background:transparent; color:inherit; }
+  .ask { padding:10px 12px; border:2px solid var(--focus, #e0b400); border-radius:8px; font-weight:600; }
+  #binds td:first-child { white-space:nowrap; }
+  button:disabled { opacity:.45; cursor:default; }
   button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:transparent; color:inherit; cursor:pointer; }
   google-cast-launcher { display:inline-block; width:32px; height:32px; cursor:pointer; --connected-color:var(--ok); --disconnected-color:var(--ink); }
   #status { font-weight:600; }
@@ -35,12 +38,22 @@
 <body>
 <main>
   <h1>Couch mode test: Mac to TV</h1>
-  <p class="mute">Pages <span id="ver" data-pages="5 Dec 2026 #4">5 Dec 2026 #4</span>: the TV's strip shows the same when it has loaded this copy.
+  <p class="mute">Pages <span id="ver" data-pages="5 Dec 2026 #5">5 Dec 2026 #5</span>: the TV's strip shows the same when it has loaded this copy.
      Change both stamps together whenever either page changes (test.js checks they match).</p>
   <p class="mute">A test page for the Cast link only. Nothing here is saved to your bank progress.</p>
 
   <div class="row"><span>Link:</span> <span id="status">starting</span></div>
   <div class="row"><span>Controller:</span> <span id="pad">none seen yet (press any button on it with this page in front)</span></div>
+  <div id="padconf" hidden>
+    <div class="row">
+      <label for="hold">How you hold it</label>
+      <select id="hold"><option value="upright">Upright in one hand, buttons at the top</option><option value="flat">Flat in two hands</option></select>
+      <button id="learn">Set up by pressing</button>
+      <button id="unlearn">Back to the set for this grip</button>
+    </div>
+    <p id="learnask" class="ask" hidden></p>
+    <table id="binds"></table>
+  </div>
 
   <div class="cast-only">
     <h2>Cast</h2>
@@ -66,12 +79,13 @@
 
   <h2>Keys</h2>
   <table>
-    <tr><th>Action</th><th>Keyboard</th><th>Controller, as a controller</th><th>8BitDo Zero 2, keyboard mode (not confirmed)</th><th>TV remote (experiment)</th></tr>
-    <tr><td>Move up / down</td><td>↑ ↓</td><td>d-pad up / down</td><td>d-pad up / down (c, d)</td><td>overlay's skip back / forward</td></tr>
-    <tr><td>Choose, then next</td><td>Enter, Space, 1 to 5</td><td>bottom face button, Start</td><td>A (g)</td><td>overlay's play/pause</td></tr>
-    <tr><td>Next / previous question</td><td>→ ←</td><td>d-pad right / left, R / L</td><td>d-pad right / left (f, e), R / L (m, k), Start (o)</td><td></td></tr>
-    <tr><td>Try again</td><td>Esc, Backspace</td><td>right face button</td><td>B (j)</td><td></td></tr>
+    <tr><th>Action</th><th>Keyboard</th><th>8BitDo Zero 2, keyboard mode (not confirmed)</th><th>TV remote (experiment)</th></tr>
+    <tr><td>Move up / down</td><td>↑ ↓</td><td>d-pad up / down (c, d)</td><td>overlay's skip back / forward</td></tr>
+    <tr><td>Choose, then next</td><td>Enter, Space, 1 to 5</td><td>A (g)</td><td>overlay's play/pause</td></tr>
+    <tr><td>Next / previous question</td><td>→ ←</td><td>d-pad right / left (f, e), R / L (m, k), Start (o)</td><td></td></tr>
+    <tr><td>Try again</td><td>Esc, Backspace</td><td>B (j)</td><td></td></tr>
   </table>
+  <p class="mute">A controller used as a controller: its buttons are under Controller, above, for the way you hold it.</p>
   <p class="mute">If a controller button does nothing, press it and read its line below (a key, or a button or axis number): that is all the next step needs.</p>
   <h2>Last keys</h2>
   <pre id="log">none yet</pre>
@@ -202,22 +216,112 @@
 
   // A controller in any mode Chrome sees as a gamepad, so no keyboard mode is needed. Chrome shows a controller to the
   // page only after one of its buttons is pressed with the page open, and reads it only while the tab is in front.
-  // Chrome's standard layout: d-pad buttons 12 to 15, bottom face button 0, right face button 1, L / R 4 / 5, Start 9.
-  // A controller Chrome doesn't know keeps its own numbers: there the d-pad is usually axes 0 and 1 and the buttons are
-  // a guess, so the log names every button and axis for the next step to map.
-  var PAD_STD = { 12: 'up', 13: 'down', 14: 'prev', 15: 'next', 0: 'select', 9: 'select', 1: 'back', 4: 'prev', 5: 'next' };
-  var PAD_OWN = { 0: 'select', 1: 'back' };
-  var pads = {};
-  function axisAct(j, sg) { return j === 1 ? (sg < 0 ? 'up' : 'down') : j === 0 ? (sg < 0 ? 'prev' : 'next') : null; }
-  function padButton(from, std, j) { var a = (std ? PAD_STD : PAD_OWN)[j] || null; logAct(from, 'button ' + j, a, a ? act(a, 0) : false); }
-  function padAxis(from, j, sg) { var a = axisAct(j, sg); logAct(from, 'axis ' + j + (sg < 0 ? ' -' : ' +'), a, a ? act(a, 0) : false); }
+  //
+  // A binding set belongs to a way of holding a controller, not to its brand (asked for on 5 Dec 2026: the best bindings
+  // for an 8BitDo Zero 2, and other controllers addable and remappable from a more generic holding configuration).
+  // A control is named by its place as the hand finds it: "face-up" is the top button of the four under the thumb.
+  // Chrome's standard layout gives each button a place on a controller held flat in two hands; held upright in the
+  // right hand with the buttons at the top (the tester's grip, from a photo), the controller is turned a quarter turn
+  // anticlockwise, so the place turns with it. Any control can be learned instead, by pressing (saved per controller).
+  var ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['select', 'Choose, then go on'], ['back', 'Try again'],
+                 ['next', 'Next question'], ['prev', 'Previous question']];
+  var STD_PLACE = { 0: 'face-down', 1: 'face-right', 2: 'face-left', 3: 'face-up', 4: 'L', 5: 'R', 8: 'select', 9: 'start',
+                    12: 'pad-up', 13: 'pad-down', 14: 'pad-left', 15: 'pad-right' };
+  var TURN = { up: 'left', right: 'up', down: 'right', left: 'down' }; // flat to upright: what was up now points left
+  var HOLDS = {
+    // The thumb rests on the four buttons; the d-pad is under the thumb's base, so it only backs them up.
+    upright: { 'face-up': 'up', 'face-down': 'down', 'face-right': 'select', start: 'select', 'face-left': 'back',
+               R: 'next', L: 'prev', 'pad-up': 'up', 'pad-down': 'down', 'pad-left': 'prev', 'pad-right': 'next' },
+    // The usual layout for two hands: the d-pad moves, the bottom button chooses, the right one goes back.
+    flat: { 'pad-up': 'up', 'pad-down': 'down', 'face-down': 'select', start: 'select', 'face-right': 'back',
+            R: 'next', L: 'prev', 'pad-left': 'prev', 'pad-right': 'next' }
+  };
+  var PLACE_NAME = { 'face-up': 'top button', 'face-down': 'bottom button', 'face-left': 'left button', 'face-right': 'right button',
+                     L: 'L', R: 'R', start: 'Start (+)', select: 'Select (−)', 'pad-up': 'd-pad up', 'pad-down': 'd-pad down',
+                     'pad-left': 'd-pad left', 'pad-right': 'd-pad right' };
+  var CONTROLS = (function () { var c = [], j; for (j = 0; j < 17; j++) c.push('b' + j); return c.concat(['a1-', 'a1+', 'a0-', 'a0+']); })();
+  var padStore = {};
+  try { padStore = JSON.parse(localStorage.getItem('hne-couch-pads') || '{}') || {}; } catch (e) { padStore = {}; }
+  function savePads() { try { localStorage.setItem('hne-couch-pads', JSON.stringify(padStore)); } catch (e) { /* storage blocked */ } }
+  function padConf(pid) {
+    var c = padStore[pid];
+    if (!c) c = padStore[pid] = { hold: /zero 2/i.test(pid) ? 'upright' : 'flat', learned: null };
+    return c;
+  }
+  function placeOf(std, ctl, hold) {
+    var m, place = null;
+    if ((m = /^b(\d+)$/.exec(ctl))) place = std ? STD_PLACE[+m[1]] || null : null;
+    else if ((m = /^a([01])([-+])$/.exec(ctl))) place = 'pad-' + (m[1] === '0' ? (m[2] === '-' ? 'left' : 'right') : (m[2] === '-' ? 'up' : 'down'));
+    if (place && hold === 'upright') place = place.replace(/^(face|pad)-(\w+)$/, function (x, k, d) { return k + '-' + TURN[d]; });
+    return place;
+  }
+  function bindingFor(pid, std, ctl) {
+    var c = padConf(pid);
+    if (c.learned) return c.learned[ctl] || null;
+    var place = placeOf(std, ctl, c.hold);
+    return place ? HOLDS[c.hold][place] || null : null;
+  }
+  function ctlName(pid, std, ctl) {
+    var place = placeOf(std, ctl, padConf(pid).hold), m = /^b(\d+)$/.exec(ctl);
+    var raw = m ? 'button ' + m[1] : 'axis ' + ctl.slice(1);
+    return place ? PLACE_NAME[place] + ' (' + raw + ')' : raw;
+  }
+
+  var pads = {}, padNow = null, learning = null; // padNow: the controller last pressed, which the settings show
+  function padPress(from, pid, std, ctl) {
+    padNow = { id: pid, std: std };
+    if (learning) { learnPress(pid, std, ctl); return; }
+    var a = bindingFor(pid, std, ctl);
+    logAct(from, ctl.charAt(0) === 'b' ? 'button ' + ctl.slice(1) : 'axis ' + ctl.slice(1, 2) + ' ' + ctl.slice(2), a, a ? act(a, 0) : false);
+    showPad();
+  }
+  function showPad() {
+    if (!padNow) return;
+    var c = padConf(padNow.id);
+    $('padconf').hidden = false;
+    if ($('hold').value !== c.hold) $('hold').value = c.hold;
+    $('unlearn').disabled = !c.learned;
+    var rows = '<tr><th>Action</th><th>' + (c.learned ? 'Your buttons (set up by pressing)' : 'Buttons, for this grip') + '</th></tr>';
+    ACTIONS.forEach(function (ac) {
+      // On a layout Chrome knows, axes 0 and 1 are the left stick: it works like the d-pad but is not listed.
+      var names = CONTROLS.filter(function (ctl) { return !(padNow.std && ctl.charAt(0) === 'a' && !padConf(padNow.id).learned) && bindingFor(padNow.id, padNow.std, ctl) === ac[0]; })
+                          .map(function (ctl) { return ctlName(padNow.id, padNow.std, ctl); });
+      rows += '<tr><td>' + ac[1] + '</td><td>' + (names.length ? names.join(', ') : '<span class="mute">none</span>') + '</td></tr>';
+    });
+    if (!padNow.std && !c.learned) rows += '<tr><td colspan="2" class="mute">Chrome does not know this controller\'s layout, so only its d-pad is guessed: set it up by pressing.</td></tr>';
+    $('binds').innerHTML = rows;
+  }
+  function learnAsk() {
+    var ac = ACTIONS[learning.step];
+    $('learnask').hidden = false;
+    $('learnask').textContent = 'Press the button for: ' + ac[1] + ' (' + (learning.step + 1) + ' of ' + ACTIONS.length +
+      '). Esc on the keyboard stops; the buttons you set so far are kept.';
+  }
+  function learnPress(pid, std, ctl) {
+    if (pid !== learning.id) return; // another controller: ignore while this one is being set up
+    if (learning.map[ctl]) return;   // already given to an earlier action
+    learning.map[ctl] = ACTIONS[learning.step][0];
+    learning.step++;
+    if (learning.step < ACTIONS.length) { learnAsk(); return; }
+    learnEnd();
+  }
+  function learnEnd() {
+    var c = padConf(learning.id);
+    if (Object.keys(learning.map).length) { c.learned = learning.map; savePads(); }
+    learning = null; $('learnask').hidden = true; showPad();
+  }
+  $('learn').onclick = function () { if (padNow) { learning = { id: padNow.id, step: 0, map: {} }; learnAsk(); } };
+  $('unlearn').onclick = function () { if (padNow) { padConf(padNow.id).learned = null; savePads(); showPad(); } };
+  $('hold').onchange = function () { if (padNow) { padConf(padNow.id).hold = $('hold').value; savePads(); showPad(); } };
+  document.addEventListener('keydown', function (e) { if (learning && e.key === 'Escape') { learnEnd(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
   function pollPads() {
     var list = navigator.getGamepads ? navigator.getGamepads() : [], names = [];
     for (var i = 0; i < list.length; i++) {
       var p = list[i];
       if (!p) continue;
       var std = p.mapping === 'standard';
-      names.push(p.id + (std ? ' (standard layout)' : ' (its own layout: buttons are guesses)'));
+      names.push(p.id + (std ? ' (a layout Chrome knows)' : ' (a layout Chrome does not know)'));
       var s = pads[p.index], j, sg;
       if (!s || s.id !== p.id) { // first sight: take the sticks as they are, so a resting axis is not a press
         s = pads[p.index] = { id: p.id, b: [], x: [] };
@@ -225,12 +329,12 @@
       }
       for (j = 0; j < p.buttons.length; j++) {
         var down = p.buttons[j].pressed || p.buttons[j].value > 0.5;
-        if (down && !s.b[j]) padButton('Pad', std, j);
+        if (down && !s.b[j]) padPress('Pad', p.id, std, 'b' + j);
         s.b[j] = down;
       }
       for (j = 0; j < p.axes.length; j++) {
         sg = p.axes[j] < -0.5 ? -1 : p.axes[j] > 0.5 ? 1 : 0;
-        if (sg && sg !== s.x[j]) padAxis('Pad', j, sg);
+        if (sg && sg !== s.x[j] && j < 2) padPress('Pad', p.id, std, 'a' + j + (sg < 0 ? '-' : '+'));
         s.x[j] = sg;
       }
     }
@@ -245,8 +349,9 @@
     if (m.t === 'hello') { status(LOCAL ? 'local: TV tab open' : 'casting: TV page ready (' + m.w + 'x' + m.h + ')'); push(); }
     else if (m.t === 'key') handleKey(m.key, 'TV ');
     else if (m.t === 'pad') { // a controller paired to the TV itself, read by the TV page
-      if (typeof m.b === 'number') padButton('TV pad', !!m.std, m.b);
-      else if (typeof m.axis === 'number') padAxis('TV pad', m.axis, m.sg < 0 ? -1 : 1);
+      var tid = typeof m.id === 'string' && m.id ? m.id : 'a controller paired to the TV';
+      if (typeof m.b === 'number') padPress('TV pad', tid, !!m.std, 'b' + m.b);
+      else if (m.axis === 0 || m.axis === 1) padPress('TV pad', tid, !!m.std, 'a' + m.axis + (m.sg < 0 ? '-' : '+'));
     }
   }
   function onTVMessage(ns, msg) {
