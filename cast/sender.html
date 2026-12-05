@@ -35,7 +35,7 @@
 <body>
 <main>
   <h1>Couch mode test: Mac to TV</h1>
-  <p class="mute">Pages <span id="ver" data-pages="5 Dec 2026 #2">5 Dec 2026 #2</span>: the TV's strip shows the same when it has loaded this copy.
+  <p class="mute">Pages <span id="ver" data-pages="5 Dec 2026 #3">5 Dec 2026 #3</span>: the TV's strip shows the same when it has loaded this copy.
      Change both stamps together whenever either page changes (test.js checks they match).</p>
   <p class="mute">A test page for the Cast link only. Nothing here is saved to your bank progress.</p>
 
@@ -54,7 +54,7 @@
     </div>
     <p class="mute" id="appnote"></p>
     <p><label><input type="checkbox" id="remote"> Let the TV's own remote drive it (experiment: the TV page plays a silent
-      sound so the remote's left, right and play/pause reach it)</label></p>
+      sound, and Google TV's playback overlay becomes the controller: skip back and forward move, play/pause chooses)</label></p>
   </div>
   <p><a id="preview" href="receiver.html?local=1" target="_blank">Open the TV screen in a tab</a>
      <span class="mute">(a preview on this computer; with ?local=1 it is driven from <a href="sender.html?local=1">this page in local mode</a>)</span></p>
@@ -67,8 +67,8 @@
   <h2>Keys</h2>
   <table>
     <tr><th>Action</th><th>Keyboard</th><th>Controller, as a controller</th><th>8BitDo Zero 2, keyboard mode (not confirmed)</th><th>TV remote (experiment)</th></tr>
-    <tr><td>Move up / down</td><td>↑ ↓</td><td>d-pad up / down</td><td>d-pad up / down (c, d)</td><td>left / right</td></tr>
-    <tr><td>Choose, then next</td><td>Enter, Space, 1 to 5</td><td>bottom face button, Start</td><td>A (g)</td><td>play/pause or the centre button</td></tr>
+    <tr><td>Move up / down</td><td>↑ ↓</td><td>d-pad up / down</td><td>d-pad up / down (c, d)</td><td>overlay's skip back / forward</td></tr>
+    <tr><td>Choose, then next</td><td>Enter, Space, 1 to 5</td><td>bottom face button, Start</td><td>A (g)</td><td>overlay's play/pause</td></tr>
     <tr><td>Next / previous question</td><td>→ ←</td><td>d-pad right / left, R / L</td><td>d-pad right / left (f, e), R / L (m, k), Start (o)</td><td></td></tr>
     <tr><td>Try again</td><td>Esc, Backspace</td><td>right face button</td><td>B (j)</td><td></td></tr>
   </table>
@@ -159,7 +159,7 @@
     Enter: 'select', ' ': 'select', g: 'select',
     Escape: 'back', Backspace: 'back', j: 'back',
     // What the TV page makes of its own remote (the experiment): it has no up or down, so left and right move.
-    RemoteLeft: 'up', RemoteRight: 'down', RemotePlayPause: 'select', RemoteNext: 'next', RemotePrev: 'prev'
+    RemoteLeft: 'up', RemoteRight: 'down', RemotePlayPause: 'select', RemoteNext: 'down', RemotePrev: 'up' // the overlay's skip buttons
   };
 
   function act(a, digit) {

@@ -60,7 +60,7 @@
   <span>gamepads <b id="d-pad">0</b></span>
   <span>TV remote <b id="d-remote">off</b></span>
   <span>screen <b id="d-size"></b></span>
-  <span>pages <b id="d-ver" data-pages="5 Dec 2026 #2">5 Dec 2026 #2</b></span>
+  <span>pages <b id="d-ver" data-pages="5 Dec 2026 #3">5 Dec 2026 #3</b></span>
 </div>
 <script>
 (function () {
@@ -230,7 +230,10 @@
       pm.load(req).then(function () {
         if (!want) return;
         playing = true;
-        try { pm.setSupportedMediaCommands(M.Command.PAUSE | M.Command.SEEK | M.Command.QUEUE_NEXT | M.Command.QUEUE_PREV, true); } catch (err) { /* older devices */ }
+        // No SEEK: Google TV's playback overlay, which takes the remote's arrows once any button is pressed, then shows
+        // only play/pause and the two skip buttons (5 Dec 2026, on the TV: with SEEK it showed a seek bar too, and
+        // only play/pause got through). The overlay's buttons are the controls: skip back and forward move, play/pause chooses.
+        try { pm.setSupportedMediaCommands(M.Command.PAUSE | M.Command.QUEUE_NEXT | M.Command.QUEUE_PREV, true); } catch (err) { /* older devices */ }
         setRemote('on · nothing from the remote yet');
       }, function (err) { want = false; setRemote('could not start the silent sound' + (err && err.message ? ': ' + err.message : '')); });
     }
