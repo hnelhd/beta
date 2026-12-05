@@ -53,11 +53,14 @@
     <div id="why"></div>
   </div>
 </div>
+<audio id="quiet" loop></audio>
 <div id="diag">
   <span>link <b id="d-link">starting</b></span>
   <span>last TV key <b id="d-key">none yet</b></span>
   <span>gamepads <b id="d-pad">0</b></span>
+  <span>TV remote <b id="d-remote">off</b></span>
   <span>screen <b id="d-size"></b></span>
+  <span>pages <b id="d-ver" data-pages="5 Dec 2026 #2">5 Dec 2026 #2</b></span>
 </div>
 <script>
 (function () {
@@ -88,7 +91,9 @@
     if (m.seq <= lastSeq) return;
     lastSeq = m.seq;
     render(m);
+    remote(!!m.remote);
   }
+  var remote = function () {}; // set below, on a Cast device only
 
   function render(s) {
     $('wait').style.display = 'none'; $('q').style.display = 'flex';
@@ -127,14 +132,38 @@
     $('d-key').textContent = e.key + ' / ' + e.code + ' / ' + e.keyCode;
     send({ t: 'key', key: e.key, code: e.code, keyCode: e.keyCode });
   });
+  // A controller paired to the TV itself, if the TV shows it to the page: each press goes to the Mac by number, and
+  // the Mac, which holds the one map from button to move, decides what it does.
+  var padSeen = {}, padLast = '';
   function pads() {
     var list = navigator.getGamepads ? navigator.getGamepads() : [];
-    var n = 0, names = [];
-    for (var i = 0; i < list.length; i++) if (list[i]) { n++; names.push(list[i].id); }
-    $('d-pad').textContent = n ? n + ' (' + names.join(', ') + ')' : '0';
+    var n = 0, names = [], j, sg;
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p) continue;
+      n++; names.push(p.id);
+      var std = p.mapping === 'standard' ? 1 : 0, s = padSeen[p.index];
+      if (!s || s.id !== p.id) { // first sight: take the sticks as they are, so a resting axis is not a press
+        s = padSeen[p.index] = { id: p.id, b: [], x: [] };
+        for (j = 0; j < p.axes.length; j++) s.x[j] = p.axes[j] < -0.5 ? -1 : p.axes[j] > 0.5 ? 1 : 0;
+      }
+      for (j = 0; j < p.buttons.length; j++) {
+        var down = p.buttons[j].pressed || p.buttons[j].value > 0.5;
+        if (down && !s.b[j]) { padLast = ' · last button ' + j; send({ t: 'pad', std: std, b: j }); }
+        s.b[j] = down;
+      }
+      for (j = 0; j < p.axes.length; j++) {
+        sg = p.axes[j] < -0.5 ? -1 : p.axes[j] > 0.5 ? 1 : 0;
+        if (sg && sg !== s.x[j]) { padLast = ' · last axis ' + j + (sg < 0 ? ' -' : ' +'); send({ t: 'pad', std: std, axis: j, sg: sg }); }
+        s.x[j] = sg;
+      }
+    }
+    var t = n ? n + ' (' + names.join(', ') + ')' + padLast : '0';
+    if ($('d-pad').textContent !== t) $('d-pad').textContent = t;
   }
-  setInterval(pads, 1000);
-  function size() { $('d-size').textContent = innerWidth + 'x' + innerHeight; }
+  setInterval(pads, 50);
+  var capText = '';
+  function size() { $('d-size').textContent = innerWidth + 'x' + innerHeight + capText; }
   addEventListener('resize', size); size();
 
   if (LOCAL) {
@@ -172,14 +201,79 @@
         lastSid = null;
       }
     });
+    // The TV's own remote, an experiment (asked for on 5 Dec 2026).
+    // Google TV keeps its remote's keys from a Cast page: none arrives as a key (seen on a Chromecast with Google TV, 5 Dec). What a remote may do
+    // to a Cast app is control its media, so when the Mac asks (state.remote) the page plays two minutes of silence on
+    // a loop and reads the media commands that arrive as moves, refusing each so the sound just plays on: a seek is
+    // left or right, play or pause is choose, a queue jump is the next or previous question. Unproved until a real TV
+    // shows it: the strip names every command that arrives, wanted or not.
+    var pm = ctx.getPlayerManager(), M = fw.messages, want = false, playing = false, quietUrl = null;
+    function setRemote(t) { $('d-remote').textContent = t; }
+    function remoteKey(key, what) { setRemote('on · last ' + what + ' (' + key + ')'); send({ t: 'key', key: key, code: what, keyCode: 0 }); }
+    function quiet() { // 120 s of 8-bit silence as a WAV, made here so the site carries no sound file
+      if (quietUrl) return quietUrl;
+      var rate = 8000, n = rate * 120, buf = new ArrayBuffer(44 + n), v = new DataView(buf), i;
+      var str = function (o, t) { for (var k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); };
+      str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+      v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+      var bytes = new Uint8Array(buf, 44);
+      for (i = 0; i < n; i++) bytes[i] = 128;
+      quietUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      return quietUrl;
+    }
+    function play() {
+      var req = new M.LoadRequestData(), info = new M.MediaInformation();
+      info.contentId = info.contentUrl = quiet(); info.contentType = 'audio/wav'; info.streamType = M.StreamType.BUFFERED;
+      req.media = info; req.autoplay = true;
+      setRemote('starting');
+      pm.load(req).then(function () {
+        if (!want) return;
+        playing = true;
+        try { pm.setSupportedMediaCommands(M.Command.PAUSE | M.Command.SEEK | M.Command.QUEUE_NEXT | M.Command.QUEUE_PREV, true); } catch (err) { /* older devices */ }
+        setRemote('on · nothing from the remote yet');
+      }, function (err) { want = false; setRemote('could not start the silent sound' + (err && err.message ? ': ' + err.message : '')); });
+    }
+    remote = function (on) {
+      if (on === want) return;
+      want = on;
+      if (on) play();
+      else { playing = false; try { pm.stop(); } catch (err) { /* nothing playing */ } setRemote('off'); }
+    };
+    var refuse = function (name, key) {
+      pm.setMessageInterceptor(M.MessageType[name], function (d) {
+        if (!want) return d;
+        var k = typeof key === 'function' ? key(d || {}) : key;
+        if (k) remoteKey(k, name);
+        return null; // not handled: the silent sound plays on where it is
+      });
+    };
+    refuse('SEEK', function (d) {
+      var by = typeof d.relativeTime === 'number' ? d.relativeTime : (d.currentTime || 0) - pm.getCurrentTimeSec();
+      return by < 0 ? 'RemoteLeft' : 'RemoteRight';
+    });
+    refuse('PLAY', 'RemotePlayPause');
+    refuse('PAUSE', 'RemotePlayPause');
+    refuse('QUEUE_UPDATE', function (d) { return typeof d.jump !== 'number' || !d.jump ? null : d.jump < 0 ? 'RemotePrev' : 'RemoteNext'; });
+    // Anything else the remote turns out to send is named on the strip, so the next step can map it.
+    var seen = { REQUEST_SEEK: 1, REQUEST_PLAY: 1, REQUEST_PAUSE: 1, REQUEST_QUEUE_UPDATE: 1, REQUEST_LOAD: 1, REQUEST_GET_STATUS: 1 };
+    pm.addEventListener(fw.events.category.REQUEST, function (e) { if (want && e && !seen[e.type]) setRemote('on · last ' + e.type + ' (not used)'); });
+    pm.addEventListener(fw.events.EventType.MEDIA_FINISHED, function () { if (want && playing) { playing = false; play(); } }); // if the loop is not kept
+    pm.addEventListener(fw.events.EventType.ERROR, function (e) { if (want) setRemote('sound error ' + (e && e.detailedErrorCode)); });
+
+    ctx.addEventListener(sys.EventType.READY, function () { // what the device says of itself, for the strip
+      var caps = ctx.getDeviceCapabilities && ctx.getDeviceCapabilities();
+      if (caps && caps.dpad_input_supported != null) { capText = ' · d-pad ' + (caps.dpad_input_supported ? 'yes' : 'no'); size(); }
+    });
     setLink('waiting for the Mac');
     ctx.start({
       customNamespaces: custom,
       disableIdleTimeout: true,   // not a media app: don't close when nothing is playing
-      skipPlayersLoad: true,      // no media player needed
+      mediaElement: $('quiet'),   // the players load now (they were skipped): the silent sound above needs one
       maxInactivity: 60,          // seconds without the sender's heartbeat before giving up
       statusText: 'Couch mode'
     });
+
   };
   document.head.appendChild(s);
 })();

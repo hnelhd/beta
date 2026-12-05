@@ -35,9 +35,12 @@
 <body>
 <main>
   <h1>Couch mode test: Mac to TV</h1>
+  <p class="mute">Pages <span id="ver" data-pages="5 Dec 2026 #2">5 Dec 2026 #2</span>: the TV's strip shows the same when it has loaded this copy.
+     Change both stamps together whenever either page changes (test.js checks they match).</p>
   <p class="mute">A test page for the Cast link only. Nothing here is saved to your bank progress.</p>
 
   <div class="row"><span>Link:</span> <span id="status">starting</span></div>
+  <div class="row"><span>Controller:</span> <span id="pad">none seen yet (press any button on it with this page in front)</span></div>
 
   <div class="cast-only">
     <h2>Cast</h2>
@@ -50,6 +53,8 @@
       <button id="stop">Stop casting</button>
     </div>
     <p class="mute" id="appnote"></p>
+    <p><label><input type="checkbox" id="remote"> Let the TV's own remote drive it (experiment: the TV page plays a silent
+      sound so the remote's left, right and play/pause reach it)</label></p>
   </div>
   <p><a id="preview" href="receiver.html?local=1" target="_blank">Open the TV screen in a tab</a>
      <span class="mute">(a preview on this computer; with ?local=1 it is driven from <a href="sender.html?local=1">this page in local mode</a>)</span></p>
@@ -61,13 +66,13 @@
 
   <h2>Keys</h2>
   <table>
-    <tr><th>Action</th><th>Keyboard</th><th>8BitDo Zero 2, keyboard mode (not confirmed)</th></tr>
-    <tr><td>Move up / down</td><td>↑ ↓</td><td>d-pad up / down (c, d)</td></tr>
-    <tr><td>Choose, then next</td><td>Enter, Space, 1 to 5</td><td>A (g)</td></tr>
-    <tr><td>Next / previous question</td><td>→ ←</td><td>d-pad right / left (f, e), R / L (m, k), Start (o)</td></tr>
-    <tr><td>Try again</td><td>Esc, Backspace</td><td>B (j)</td></tr>
+    <tr><th>Action</th><th>Keyboard</th><th>Controller, as a controller</th><th>8BitDo Zero 2, keyboard mode (not confirmed)</th><th>TV remote (experiment)</th></tr>
+    <tr><td>Move up / down</td><td>↑ ↓</td><td>d-pad up / down</td><td>d-pad up / down (c, d)</td><td>left / right</td></tr>
+    <tr><td>Choose, then next</td><td>Enter, Space, 1 to 5</td><td>bottom face button, Start</td><td>A (g)</td><td>play/pause or the centre button</td></tr>
+    <tr><td>Next / previous question</td><td>→ ←</td><td>d-pad right / left, R / L</td><td>d-pad right / left (f, e), R / L (m, k), Start (o)</td><td></td></tr>
+    <tr><td>Try again</td><td>Esc, Backspace</td><td>right face button</td><td>B (j)</td><td></td></tr>
   </table>
-  <p class="mute">If a controller button does nothing, press it and read its key below: that is all the next step needs.</p>
+  <p class="mute">If a controller button does nothing, press it and read its line below (a key, or a button or axis number): that is all the next step needs.</p>
   <h2>Last keys</h2>
   <pre id="log">none yet</pre>
 </main>
@@ -77,7 +82,9 @@
   var NS = 'urn:x-cast:health.hne.couch';
   var V = 1;
   var LOCAL = /[?&]local=1(&|$)/.test(location.search);
-  var DEFAULT_APP = 'CC1AD845'; // Google's Default Media Receiver: proves discovery only, ignores our messages
+  var GOOGLE_APP = 'CC1AD845'; // Google's Default Media Receiver: proves discovery only, ignores our messages
+  // The beta site's own receiver is built in there, so nothing has to be typed (5 Dec 2026: less to enter).
+  var DEFAULT_APP = location.hostname === 'beta.hne.health' ? '58BEDBA2' : GOOGLE_APP;
   var LETTERS = 'ABCDEFGH';
   var $ = function (id) { return document.getElementById(id); };
 
@@ -108,8 +115,14 @@
     var q = QS[st.idx];
     return { t: 'state', v: V, sid: sid, seq: ++seq,
              q: { stem: q.stem, options: q.options, n: st.idx + 1, of: QS.length },
-             focus: st.focus, picked: st.picked,
+             focus: st.focus, picked: st.picked, remote: remoteOn(),
              reveal: st.revealed ? { correct: q.correct, why: q.why } : null };
+  }
+
+  function remoteOn() {
+    var v = null;
+    try { v = localStorage.getItem('hne-couch-remote'); } catch (e) { /* storage blocked */ }
+    return v !== '0';
   }
 
   function push() {
@@ -119,7 +132,7 @@
     if (session) {
       session.sendMessage(NS, m).catch(function (e) {
         status('connected, but the TV did not take the message (' + errText(e) + ')' +
-               (appId() === DEFAULT_APP ? ': expected with the default receiver' : ''));
+               (appId() === GOOGLE_APP ? ': expected with the default receiver' : ''));
       });
     }
   }
@@ -144,7 +157,9 @@
     ArrowLeft: 'prev', e: 'prev', k: 'prev',
     ArrowRight: 'next', f: 'next', m: 'next', o: 'next',
     Enter: 'select', ' ': 'select', g: 'select',
-    Escape: 'back', Backspace: 'back', j: 'back'
+    Escape: 'back', Backspace: 'back', j: 'back',
+    // What the TV page makes of its own remote (the experiment): it has no up or down, so left and right move.
+    RemoteLeft: 'up', RemoteRight: 'down', RemotePlayPause: 'select', RemoteNext: 'next', RemotePrev: 'prev'
   };
 
   function act(a, digit) {
@@ -168,12 +183,14 @@
   }
 
   var logLines = [];
+  function logAct(from, what, a, done) {
+    logLines.unshift(from + '  ' + what + '  ' + (a ? a + (done ? '' : ' (nothing to do)') : 'not mapped'));
+    logLines = logLines.slice(0, 16);
+    $('log').textContent = logLines.join('\n');
+  }
   function handleKey(key, from) {
     var a = MAP[key] || (/^[1-8]$/.test(key) ? 'pick' : null);
-    var done = a ? act(a, a === 'pick' ? +key - 1 : 0) : false;
-    logLines.unshift(from + '  ' + JSON.stringify(key) + '  ' + (a ? a + (done ? '' : ' (nothing to do)') : 'not mapped'));
-    logLines = logLines.slice(0, 8);
-    $('log').textContent = logLines.join('\n');
+    logAct(from, JSON.stringify(key), a, a ? act(a, a === 'pick' ? +key - 1 : 0) : false);
     return !!a;
   }
 
@@ -183,10 +200,54 @@
     if (handleKey(e.key, 'Mac')) e.preventDefault();
   });
 
+  // A controller in any mode Chrome sees as a gamepad, so no keyboard mode is needed. Chrome shows a controller to the
+  // page only after one of its buttons is pressed with the page open, and reads it only while the tab is in front.
+  // Chrome's standard layout: d-pad buttons 12 to 15, bottom face button 0, right face button 1, L / R 4 / 5, Start 9.
+  // A controller Chrome doesn't know keeps its own numbers: there the d-pad is usually axes 0 and 1 and the buttons are
+  // a guess, so the log names every button and axis for the next step to map.
+  var PAD_STD = { 12: 'up', 13: 'down', 14: 'prev', 15: 'next', 0: 'select', 9: 'select', 1: 'back', 4: 'prev', 5: 'next' };
+  var PAD_OWN = { 0: 'select', 1: 'back' };
+  var pads = {};
+  function axisAct(j, sg) { return j === 1 ? (sg < 0 ? 'up' : 'down') : j === 0 ? (sg < 0 ? 'prev' : 'next') : null; }
+  function padButton(from, std, j) { var a = (std ? PAD_STD : PAD_OWN)[j] || null; logAct(from, 'button ' + j, a, a ? act(a, 0) : false); }
+  function padAxis(from, j, sg) { var a = axisAct(j, sg); logAct(from, 'axis ' + j + (sg < 0 ? ' -' : ' +'), a, a ? act(a, 0) : false); }
+  function pollPads() {
+    var list = navigator.getGamepads ? navigator.getGamepads() : [], names = [];
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p) continue;
+      var std = p.mapping === 'standard';
+      names.push(p.id + (std ? ' (standard layout)' : ' (its own layout: buttons are guesses)'));
+      var s = pads[p.index], j, sg;
+      if (!s || s.id !== p.id) { // first sight: take the sticks as they are, so a resting axis is not a press
+        s = pads[p.index] = { id: p.id, b: [], x: [] };
+        for (j = 0; j < p.axes.length; j++) s.x[j] = p.axes[j] < -0.5 ? -1 : p.axes[j] > 0.5 ? 1 : 0;
+      }
+      for (j = 0; j < p.buttons.length; j++) {
+        var down = p.buttons[j].pressed || p.buttons[j].value > 0.5;
+        if (down && !s.b[j]) padButton('Pad', std, j);
+        s.b[j] = down;
+      }
+      for (j = 0; j < p.axes.length; j++) {
+        sg = p.axes[j] < -0.5 ? -1 : p.axes[j] > 0.5 ? 1 : 0;
+        if (sg && sg !== s.x[j]) padAxis('Pad', j, sg);
+        s.x[j] = sg;
+      }
+    }
+    var t = names.length ? names.join('; ') : 'none seen yet (press any button on it with this page in front)';
+    if ($('pad').textContent !== t) $('pad').textContent = t;
+    requestAnimationFrame(pollPads);
+  }
+  requestAnimationFrame(pollPads);
+
   function fromTV(m) {
     if (!m) return;
     if (m.t === 'hello') { status(LOCAL ? 'local: TV tab open' : 'casting: TV page ready (' + m.w + 'x' + m.h + ')'); push(); }
     else if (m.t === 'key') handleKey(m.key, 'TV ');
+    else if (m.t === 'pad') { // a controller paired to the TV itself, read by the TV page
+      if (typeof m.b === 'number') padButton('TV pad', !!m.std, m.b);
+      else if (typeof m.axis === 'number') padAxis('TV pad', m.axis, m.sg < 0 ? -1 : 1);
+    }
   }
   function onTVMessage(ns, msg) {
     try { fromTV(typeof msg === 'string' ? JSON.parse(msg) : msg); } catch (err) { /* not ours */ }
@@ -207,7 +268,12 @@
   }
 
   $('appid').value = appId();
-  $('appnote').textContent = appId() === DEFAULT_APP
+  $('remote').checked = remoteOn();
+  $('remote').onchange = function () {
+    try { localStorage.setItem('hne-couch-remote', $('remote').checked ? '1' : '0'); } catch (e) { /* storage blocked */ }
+    push();
+  };
+  $('appnote').textContent = appId() === GOOGLE_APP
     ? 'Using Google’s default receiver: this proves Chrome finds your TV and opens a session, but the TV will not show the question. Enter your own App ID once it exists.'
     : 'Using your receiver ' + appId() + '.';
   $('save').onclick = function () {
