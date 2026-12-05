@@ -35,7 +35,7 @@
 <body>
 <main>
   <h1>Couch mode test: Mac to TV</h1>
-  <p class="mute">Pages <span id="ver" data-pages="5 Dec 2026 #3">5 Dec 2026 #3</span>: the TV's strip shows the same when it has loaded this copy.
+  <p class="mute">Pages <span id="ver" data-pages="5 Dec 2026 #4">5 Dec 2026 #4</span>: the TV's strip shows the same when it has loaded this copy.
      Change both stamps together whenever either page changes (test.js checks they match).</p>
   <p class="mute">A test page for the Cast link only. Nothing here is saved to your bank progress.</p>
 
@@ -53,7 +53,7 @@
       <button id="stop">Stop casting</button>
     </div>
     <p class="mute" id="appnote"></p>
-    <p><label><input type="checkbox" id="remote"> Let the TV's own remote drive it (experiment: the TV page plays a silent
+    <p><label><input type="checkbox" id="remote"> Let the TV's own remote drive it (experiment, off by default: on Google TV only play/pause gets through; the TV page plays a silent
       sound, and Google TV's playback overlay becomes the controller: skip back and forward move, play/pause chooses)</label></p>
   </div>
   <p><a id="preview" href="receiver.html?local=1" target="_blank">Open the TV screen in a tab</a>
@@ -122,7 +122,7 @@
   function remoteOn() {
     var v = null;
     try { v = localStorage.getItem('hne-couch-remote'); } catch (e) { /* storage blocked */ }
-    return v !== '0';
+    return v === '1'; // off unless ticked: on the TV the overlay took over and only play/pause got through (5 Dec 2026)
   }
 
   function push() {
