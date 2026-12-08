@@ -2,7 +2,7 @@
 <div id="launch" aria-hidden="true"><div class="sk-top"><i class="sk-logo"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="launch1-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CD4179"/><stop offset="1" stop-color="#A7154E"/></linearGradient><linearGradient id="launch1-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path fill="url(#launch1-g)" d="M9.6.8h12.8c5.8 0 8.8 3 8.8 8.8v12.8c0 5.8-3 8.8-8.8 8.8H9.6C3.8 31.2.8 28.2.8 22.4V9.6C.8 3.8 3.8.8 9.6.8Z"/><path fill="url(#launch1-s)" d="M9.6.8h12.8c5.8 0 8.8 3 8.8 8.8v12.8c0 5.8-3 8.8-8.8 8.8H9.6C3.8 31.2.8 28.2.8 22.4V9.6C.8 3.8 3.8.8 9.6.8Z"/><path fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" d="M5.5 17.2H9.2C10.1 17.2 10.5 14.6 11.6 14.6S13 17.2 13.9 17.2H14.6L17.3 21.4L25.6 9.8"/></svg></i><i class="sk-ln" style="width:118px;height:14px"></i><b></b><i class="sk-btn"></i><i class="sk-btn"></i></div><div class="sk-side"><i class="sk-logo"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="launch2-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CD4179"/><stop offset="1" stop-color="#A7154E"/></linearGradient><linearGradient id="launch2-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path fill="url(#launch2-g)" d="M9.6.8h12.8c5.8 0 8.8 3 8.8 8.8v12.8c0 5.8-3 8.8-8.8 8.8H9.6C3.8 31.2.8 28.2.8 22.4V9.6C.8 3.8 3.8.8 9.6.8Z"/><path fill="url(#launch2-s)" d="M9.6.8h12.8c5.8 0 8.8 3 8.8 8.8v12.8c0 5.8-3 8.8-8.8 8.8H9.6C3.8 31.2.8 28.2.8 22.4V9.6C.8 3.8 3.8.8 9.6.8Z"/><path fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" d="M5.5 17.2H9.2C10.1 17.2 10.5 14.6 11.6 14.6S13 17.2 13.9 17.2H14.6L17.3 21.4L25.6 9.8"/></svg></i><i class="sk-nav"></i><i class="sk-nav"></i><i class="sk-nav"></i><i class="sk-nav"></i><i class="sk-nav"></i><i class="sk-nav"></i></div><div class="sk-main"><i class="sk-ln" style="width:150px;height:10px"></i><i class="sk-ln sk-h"></i><i class="sk-ln" style="width:min(100%,560px)"></i><i class="sk-ln" style="width:min(70%,420px)"></i><div class="sk-grid"><div class="sk-card sk-q"><svg class="sk-ring" viewBox="0 0 120 120" focusable="false"><circle cx="60" cy="60" r="54"/></svg><div class="sk-col"><i class="sk-ln" style="width:90px;height:9px"></i><i class="sk-ln" style="width:90%;height:18px"></i><i class="sk-ln" style="width:70%;height:18px"></i><i class="sk-ln" style="width:55%"></i></div><i class="sk-cta"></i></div><div class="sk-card sk-w"><i class="sk-ln" style="width:90px;height:9px"></i><i class="sk-ln" style="width:60%"></i><i class="sk-ln" style="width:80%"></i></div><div class="sk-card sk-x"><i class="sk-ln" style="width:60%;height:18px"></i><i class="sk-ln" style="width:85%"></i><i class="sk-ln" style="width:75%"></i></div></div></div><div class="sk-tabs"><i></i><i></i><i></i><i></i><i></i></div></div>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.5.0","beta":3,"base":"1.4.2","baseId":"f505dc2c1013286f018cabfde4682daa7280e9ace76eec15fe7621453f153563","built":"2026-12-08","src":"f01565710a0c"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.5.0","beta":4,"base":"1.4.2","baseId":"f505dc2c1013286f018cabfde4682daa7280e9ace76eec15fe7621453f153563","built":"2026-12-08","src":"67b3dd827089"}</script>
 <script id="bank-beta">
 /* ================= the beta tools: only a beta page carries this script (app/beta/README.md) =================
    tools/build.py puts it after the build stamp of a page stamped "beta"; tools/channel.py leaves it out of the build id
@@ -5183,14 +5183,20 @@ function oneADay(arr){ const seen = new Set(), out = []; for (let j = arr.length
 // made before; a merge keeps the last days', and one taken before the reset is not used, ruLive in 200). The
 // device that resets makes this same cut (resetProg), and so does going back in the Time Machine (with nothing more),
 // so it and the devices that hear of it hold the same afterwards. Records kept by the day go with the
-// reset's own day too: its day counts, its ratings (but one still open and made at or after R), and confidence marks
+// reset's own day too: its day counts, its finished ratings (an open one goes by its time), and confidence marks
 // and miss reasons by their own time (at or after R stays; one without a time, by its day). Before 8 Dec the reset's
 // day stayed on other devices and went only on the one that reset, so the two never held the same afterwards
+// The reset's day, worked out from its stamp alone so that every device cuts by the same day (B110, 9 Dec 2026): the
+// study day (4 AM start) at UTC+10, the bank's home, fixed (no daylight saving). Read in each device's own zone, two
+// devices whose days differ cut one reset differently and never agree again. Exact at UTC+10; a reset between 4 and 5 AM
+// in Sydney's summer keeps that hour's day counts, and west of UTC+10 the cut day can be one ahead. Only what has a day
+// and no time is cut by it: anything with a time is cut by its time
+function resetDay(R){ return Math.floor((R + 6 * 3600000) / DAYMS); }
 function cutBefore(P, R){
   if ((P.reset || 0) >= R) return P;
-  const d0 = dayNum(R), keep = (o, tf) => { const m = {}; for (const k in o || {}) if (tf(o[k]) >= R) m[k] = o[k]; return m; };
+  const d0 = resetDay(R), keep = (o, tf) => { const m = {}; for (const k in o || {}) if (tf(o[k]) >= R) m[k] = o[k]; return m; };
   const rh = {}, ro = {};
-  for (const k in P.rh || {}){ const o = rhOpen(P, k), a = P.rh[k].filter(v => { const d = Math.floor(v / 10); return d > d0 || (d === d0 && d in o && o[d] >= R); });
+  for (const k in P.rh || {}){ const o = rhOpen(P, k), a = P.rh[k].filter(v => { const d = Math.floor(v / 10); return d in o ? o[d] >= R : d > d0; });
     if (a.length){ rh[k] = a; ro[k] = roPairs(o, a); } }
   const log = {}; for (const d in P.log || {}) if (keyDay(d) > d0) log[d] = P.log[d];
   const late = (v, ti) => v[ti] ? v[ti] >= R : v[0] > d0;   // a confidence mark (time at 3) or miss reason (time at 2)
@@ -10950,9 +10956,13 @@ const SYNC = (function(){
   function readAddr(){
     if (!siteOk()) return Promise.resolve(null);
     if (addrRead && Date.now() - addrAt > 30 * 60000) addrRead = null;   // read again every half hour
-    return addrRead || (addrRead = (addrAt = Date.now(), fetch("sync.json", { cache: "no-store" })).then(r => r.ok ? r.json() : Promise.reject(new Error("no file"))).then(j => {
-      addr = addrOf(j); if (A) mkWrite(); return addr;
-    }, () => { addrRead = null; if (!addr) addr = addrOf(mk && mk.f); return addr; }));
+    // a deadline, as every call has: a read that never answers (an iPhone app woken mid-request) held every run behind
+    // it for half an hour, and the phone's "Waiting for the computer" with them (the owner, 9 Dec 2026)
+    if (addrRead) return addrRead;
+    const ac = typeof AbortController === "function" ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 15000) : null;
+    return (addrRead = (addrAt = Date.now(), fetch("sync.json", { cache: "no-store", signal: ac ? ac.signal : undefined })).then(r => r.ok ? r.json() : Promise.reject(new Error("no file"))).then(j => {
+      clearTimeout(tm); addr = addrOf(j); if (A) mkWrite(); return addr;
+    }, () => { clearTimeout(tm); addrRead = null; if (!addr) addr = addrOf(mk && mk.f); return addr; }));
   }
   function offered(){ return !!addr && !!addr.a && addr.s !== "off" && verCmp(VER, addr.min) >= 0; }
   const paused = () => !addr || addr.s !== "on";
@@ -11006,6 +11016,10 @@ const SYNC = (function(){
     return parts;
   }
   async function makeOut(Dl, rd, more){
+    // a snapshot, before anything is awaited (B112, 9 Dec 2026): progDelta hands over the live records of prog, and a
+    // record written in place while the change is on its way (the day's counts, a record another tab's save merged in)
+    // would be credited to the base when the answer comes without ever having been sent
+    Dl = JSON.parse(JSON.stringify(Dl)); if (rd) rd = JSON.parse(JSON.stringify(rd));
     for (let n = 1; n <= 64; n *= 2){
       const parts = n === 1 ? [Dl] : splitDelta(Dl, n), c = [];
       let fits = true;
@@ -11454,7 +11468,10 @@ const SYNC = (function(){
   const ECDH = { name: "ECDH", namedCurve: "P-256" }, PAIR_ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   const DN = (() => { try { const u = navigator.userAgent || "", p = /iPhone|iPod/.test(u) ? "iPhone" : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(u) ? "Android" : /Mac OS X|Macintosh/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /CrOS/.test(u) ? "Chromebook" : /Linux/.test(u) ? "Linux" : "Computer";
     const b = /Edg\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /Firefox|FxiOS/.test(u) ? "Firefox" : /OPR\//.test(u) ? "Opera" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "Browser";
-    return p + " · " + b; } catch(e){ return "Browser"; } })();
+    // installed to the Home Screen or as an app (display-mode standalone; navigator.standalone on older iPhones), so
+    // the reader can tell it from the same phone's browser in the list of devices (the owner, 9 Dec 2026)
+    let app = false; try { app = !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); } catch(e){}
+    return p + " · " + (app ? (p === "iPhone" || p === "iPad" ? "Home Screen app" : b + " app") : b); } catch(e){ return "Browser"; } })();
   S.deviceName = () => DN;
   const said = o => { try { sessionStorage.setItem(SAID, JSON.stringify(o)); } catch(e){} };
   S.said = () => { try { const o = JSON.parse(sessionStorage.getItem(SAID) || "null"); sessionStorage.removeItem(SAID); return o; } catch(e){ return null; } };
@@ -15443,8 +15460,10 @@ const JOURNAL = (function(){
 
   // ---- writing: everything jotted in one turn of the page goes in as one transaction ----
   let wait = [], timer = 0, line = Promise.resolve(), held = null;
+  // a shared computer's reader signing out, in this tab or another (040 lsGone): nothing more is recorded in this page,
+  // so the reload after the sign-out (pagehide: the last reading, the close) leaves no row of theirs above the drop
   function put(kind, fields, o){
-    if (dead || off()) return null;
+    if (dead || off() || lsGone()) return null;
     const f = clean(kind, fields);
     if (!f){ if (J.bad.length < 50) J.bad.push((kind + " " + JSON.stringify(fields)).slice(0, 240)); return null; }
     const row = { t: o && o.t || Date.now(), k: kind, f }; if (o && o.hold) row.h = 1;
@@ -18724,6 +18743,13 @@ function keyBoard(o){
   }
   const keyBox = k => '<div class="sy-key" aria-label="Your sync key">' + k.split(" ").map(g => "<span>" + g + "</span>").join("") + "</div>";
   const saveBtn = (st, a, icon, t, done, main) => { const on = st.ways.includes(a); return '<button type="button" class="sy-save' + (main ? " main" : "") + '" data-act="' + a + '" aria-pressed="' + on + '">' + ic(on ? "tick" : icon) + "<span>" + (on ? done : t) + "</span></button>"; };
+  // Safari (and the Home Screen app) has no password store a page can call, and on an iPhone often does not offer to save
+  // what the page sends: so there the tap is not counted as saved until the reader says it is (the owner, 9 Dec 2026)
+  const pwNote = st => V.pwAsk && !st.ways.includes("pw") ? '<div class="sy-confirm"><b>Did your ' + (/iPhone|iPad/.test(navigator.userAgent || "") ? "phone" : "browser") + ' offer to save it?</b><p class="muted">' +
+    (SAFE_PW() ? "If it did not, tap Copy, then add it in your Passwords app with the name Reader " + esc(SYNC.reader() || "") + "." : "A Home Screen app cannot save passwords. Tap Copy, then add it in your Passwords app with the name Reader " + esc(SYNC.reader() || "") + ", or open the bank in Safari and save it there.") +
+    '</p><div class="row"><button class="btn ghost" type="button" data-act="pwyes">It is in my passwords</button><button class="btn ghost" type="button" data-act="copy">Copy</button></div></div>' : "";
+  const STANDALONE = () => { try { return !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); } catch(e){ return false; } };
+  const SAFE_PW = () => !(STANDALONE() && /iPhone|iPad|Macintosh/.test(navigator.userAgent || "") && !window.PasswordCredential);
 
   function html(){
     const st = SYNC.state(), here = kind === "phone" ? "phone" : kind === "tablet" ? "tablet" : "computer";
@@ -18758,13 +18784,13 @@ function keyBoard(o){
     if (V.view === "key") return '<div class="sy-status"><span class="sy-dot"></span><span>Sync is on <small>· your progress is on its way</small></span></div>' + msg +
       '<div class="sy-head"><h5>Your sync key</h5></div>' + keyBox(V.key || SYNC.key()) +
       '<p class="muted">It opens your progress on any device. Keep it where you will still find it if you lose this ' + here + ".</p>" +
-      '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords", true) + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" +
+      '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords", true) + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" + pwNote(st) +
       '<div class="row"><button class="btn ' + (st.keySaved ? "accent" : "ghost") + '" type="button" data-act="done">Done</button><span class="sy-small">' + (st.keySaved ? "You can see it again here at any time." : "Not saved yet: Today will remind you.") + "</span></div>";
     const said = st.keySaved ? (st.ways.includes("pw") ? "Offered to your passwords" : st.ways.includes("file") ? "Saved as a file" : st.ways.includes("mail") ? "In a mail draft to yourself" : st.ways.includes("typed") ? "You typed it in here" : "Copied") + (st.at ? " on " + new Date(st.at).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "") + "." : "Not saved anywhere yet.";
     return status(st) + msg + devList() +
       (kind !== "computer" || (V.devs && V.devs.length > 1) ? '<div class="row"><button class="btn accent" type="button" data-act="add">Add a computer</button></div>' : '<div class="row"><button class="btn ghost" type="button" data-act="add">Add a computer</button></div>') +
       '<div class="rds-row"><div class="rds-txt"><b>Your sync key</b><p>' + said + '</p></div><button class="chip" type="button" data-act="showkey">' + (V.fold ? "Hide" : "Show") + "</button></div>" +
-      (V.fold ? keyBox(SYNC.key()) + '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords") + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" : "") +
+      (V.fold ? keyBox(SYNC.key()) + '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords") + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" + pwNote(st) : "") +
       recRow() + '<div class="rds-row"><div class="rds-txt"><b>Lost a device?</b><p>Change your sync key: the old one stops working everywhere.</p></div><button class="chip" type="button" data-act="rekeyask">Change key</button></div>' +
       (V.rekey ? '<div class="sy-confirm"><b>Change your sync key?</b><p class="muted">Your progress moves to a new account with a new key, and the old key stops working everywhere. Your other devices keep their progress and ask for the new key once. Computers signed in with the old key are signed out: answers on them not yet sent, and any waiting sealed on a computer, are lost. Your account’s days on the server start again; this ' + here + "’s Time Machine keeps its own, and keeps one now.</p>" + err +
         '<div class="row"><button class="btn accent" type="button" data-act="rekeygo"' + (V.busy ? " disabled" : "") + ">" + (V.busy ? "Changing…" : "Change key") + '</button><button class="btn ghost" type="button" data-act="nevermind">Cancel</button></div></div>' : "") +
@@ -18943,9 +18969,10 @@ function keyBoard(o){
     V.busy = true; V.err = ""; draw(); let r;
     try { r = await SYNC.pairApprove(V.add.how); } catch(e){ V.err = esc(e.message || "That did not work."); V.busy = false; draw(); return; }
     const how = V.add.how; V.add = { step: 3, did: r.did, how, t0: Date.now() }; V.busy = false; draw();
+    // the checks do not wait for the exchange: one that hangs must not hold the pane on "Waiting" (the owner, 9 Dec 2026)
     const iv = setInterval(async () => {
       if (!V.add || V.add.did !== r.did){ clearInterval(iv); return; }
-      try { await SYNC.now(); } catch(e){}
+      try { SYNC.now().catch(() => {}); } catch(e){}
       if (SYNC.heard(r.did)){ clearInterval(iv); V.add = null; V.msg = how === "own" ? "Added. It is one of your own devices now." : "Added. The computer is signed in " + (how === "d30" ? "for 30 days" : "for this shift") + "."; V.plain = false; devsAt = 0; await devsLoad(); draw(); }
       else if (Date.now() - V.add.t0 > 150e3){ clearInterval(iv); V.add = null; V.msg = "The computer has not answered yet. If it shows your progress, it worked; if not, choose Sign in on it again."; V.plain = true; draw(); }
     }, 3000);
@@ -19008,12 +19035,14 @@ function keyBoard(o){
       // by the page, which browsers offer to save (the browser test of the screens' design round, 8 Dec 2026)
       let done = false;
       try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store){ await navigator.credentials.store(new PasswordCredential({ id: name, password: raw, name: "Practice bank sync key" })); done = true; } } catch(e){}
+      if (!done && !SAFE_PW()){ V.pwAsk = true; return; }   // a Home Screen app on an Apple device: nothing to try
       if (!done){ const f = mk("form", "sy-hidform"); f.method = "post"; f.action = "#";
         f.innerHTML = '<input type="text" name="username" autocomplete="username"><input type="password" name="password" autocomplete="new-password"><button type="submit">Save</button>';
         f.querySelector("[name=username]").value = name; f.querySelector("[name=password]").value = raw;
         f.addEventListener("submit", e => e.preventDefault()); document.body.appendChild(f);
         try { f.requestSubmit ? f.requestSubmit() : f.querySelector("button").click(); } catch(e){}
-        setTimeout(() => f.remove(), 1500); }
+        setTimeout(() => f.remove(), 1500);
+        V.pwAsk = true; return; }   // not known to have worked: the reader says (pwNote)
     } else if (how === "file"){
       const text = "Your sync key for the practice bank\n\n" + K + "\n\nOn another device of your own, open the bank, go to Settings, Sync & backup, and choose Sign in.\nKeep this file private: the key opens your progress.\n";
       const url = URL.createObjectURL(new Blob([text], { type: "text/plain" })), a = mk("a"); a.href = url; a.download = "practice-bank-sync-key.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -19067,6 +19096,8 @@ function keyBoard(o){
       V.msg = r.unsent ? "Signed out. The last changes made here had not reached the server, so they stay on this " + kind + " only; everything else is on your other devices too." : "Signed out. This " + kind + " keeps its progress, and your other devices carry on."; draw(); try { renderSoon(); } catch(e){} return; }
     if (a === "reload"){ location.reload(); return; }
     if (a === "forget"){ SYNC.forget(); V.view = ""; draw(); try { renderSoon(); } catch(e){} return; }
+    if (a === "pwyes"){ V.pwAsk = false; await SYNC.kept("pw"); draw(); try { renderSoon(); } catch(e){} return; }
+    if (a === "copy") V.pwAsk = false;
     if (["pw", "file", "mail", "copy"].includes(a)){ await keep(a); draw(); try { renderSoon(); } catch(e){} return; }
   }
   async function signInShared(root){
@@ -20025,9 +20056,9 @@ function keyBoard(o){
   X.LOG = [
     // What's new shows the summary (parts, the wording the owner agreed on 29 Nov 2026) and, folded under it, every change
     // (more). lead: the claude.ai page only (his words): hne.health never sends its readers anywhere else.
-    // 1.5 Second Nature (the owner named it 8 Dec 2026, 7:33 AM): his next version, built on main while 1.4 is in production.
+    // 1.5 Common Ground (the owner, 9 Dec 2026, 1:06 AM: sync; Second Nature, his name of 8 Dec, moved to 1.6, the new scheduler).
     // Written in the standing form above before its first beta (7 Dec 2026); a later beta adds its rows here.
-    { v: "1.5.0", when: "December 2026", title: "Second Nature",
+    { v: "1.5.0", when: "December 2026", title: "Common Ground",
       lead: MOVED,
       parts: [
       // sync is the site's alone (the claude.ai page never has it)
