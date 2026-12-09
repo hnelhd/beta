@@ -54,7 +54,7 @@
 </script>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.5.0","beta":8,"base":"1.4.3","baseId":"ec6d81c603664c4467696f599155df4d88d9061d7af8f81ce8b6db7e24d77fae","built":"2026-12-09","src":"16f424c34c19"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.5.0","beta":9,"base":"1.4.3","baseId":"ec6d81c603664c4467696f599155df4d88d9061d7af8f81ce8b6db7e24d77fae","built":"2026-12-09","src":"3a6bf12c2bf3"}</script>
 <script id="bank-beta">
 /* ================= the beta tools: only a beta page carries this script (app/beta/README.md) =================
    tools/build.py puts it after the build stamp of a page stamped "beta"; tools/channel.py leaves it out of the build id
@@ -3656,6 +3656,10 @@ html.rd .bd-pn[aria-busy]{opacity:.5;cursor:progress}
 .sy-head{display:flex;align-items:center;gap:10px}
 .sy-head h5{margin:0;font-family:var(--display);font-size:17px;font-weight:700;flex:1}
 .sy-confirm{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
+.sy-hand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.sy-hand span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sy-hand small{font-size:13px;color:var(--muted)}
+.sy-hand b{font-weight:600;overflow-wrap:anywhere}
 .sy-field{display:flex;flex-direction:column;gap:6px}
 .sy-field label{font-size:13px;font-weight:600}
 .sy-field input{font-family:var(--mono);font-size:16px;letter-spacing:.05em;padding:11px 12px;border-radius:10px;border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink);min-height:44px}
@@ -19469,11 +19473,17 @@ function keyBoard(o){
   }
   const keyBox = k => '<div class="sy-key" aria-label="Your sync key">' + k.split(" ").map(g => "<span>" + g + "</span>").join("") + "</div>";
   const saveBtn = (st, a, icon, t, done, main) => { const on = st.ways.includes(a); return '<button type="button" class="sy-save' + (main ? " main" : "") + '" data-act="' + a + '" aria-pressed="' + on + '">' + ic(on ? "tick" : icon) + "<span>" + (on ? done : t) + "</span></button>"; };
-  // Safari (and the Home Screen app) has no password store a page can call, and on an iPhone often does not offer to save
-  // what the page sends: so there the tap is not counted as saved until the reader says it is (the owner, 9 Dec 2026)
-  const pwNote = st => V.pwAsk && !st.ways.includes("pw") ? '<div class="sy-confirm"><b>Did your ' + (/iPhone|iPad/.test(navigator.userAgent || "") ? "phone" : "browser") + ' offer to save it?</b><p class="muted">' +
-    (SAFE_PW() ? "If it did not, tap Copy, then add it in your Passwords app with the name Reader " + esc(SYNC.reader() || "") + "." : "A Home Screen app cannot save passwords. Tap Copy, then add it in your Passwords app with the name Reader " + esc(SYNC.reader() || "") + ", or open the bank in Safari and save it there.") +
-    '</p><div class="row"><button class="btn ghost" type="button" data-act="pwyes">It is in my passwords</button><button class="btn ghost" type="button" data-act="copy">Copy</button></div></div>' : "";
+  // After Save to my passwords the reader says whether it was offered: only then does it count as saved (the owner, 9 Dec
+  // 2026). If it was not, or in a Home Screen app the phone was never asked, the way by hand (the owner, 10 Dec 2026: the
+  // name to use, for saving it yourself): the three things a password manager asks for, each with its own Copy
+  const DEV = () => /iPhone/.test(navigator.userAgent || "") ? "phone" : /iPad/.test(navigator.userAgent || "") || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1) ? "iPad" : "browser";
+  const pwRow = (lab, val, which) => '<div class="sy-hand"><span><small>' + lab + "</small><b>" + val + '</b></span><button class="chip" type="button" data-act="cp" data-x="' + which + '">' + (V.cpd === which ? "Copied" : "Copy") + "</button></div>";
+  const pwHand = () => '<p class="muted">Add it by hand: in ' + (DEV() === "browser" ? "your password manager" : "your Passwords app") + ", make a new password and copy these in.</p>" +
+    (location.host ? pwRow("Website", esc(location.host), "site") : "") + pwRow("User name", "Reader " + esc(SYNC.reader() || ""), "name") + pwRow("Password", "Your sync key", "key");
+  const pwNote = st => V.pwAsk && !st.ways.includes("pw") ? '<div class="sy-confirm">' +
+    (V.pwTried === false ? "<b>Save it in your Passwords app</b>" + '<p class="muted">The Home Screen app could not ask your ' + DEV() + " to save it.</p>" : "<b>Did your " + DEV() + " offer to save it?</b>") +
+    (V.pwHand ? pwHand() : "") +
+    '<div class="row"><button class="btn ghost" type="button" data-act="pwyes">It is in my passwords</button>' + (V.pwHand ? "" : '<button class="btn ghost" type="button" data-act="pwno">It did not offer</button>') + "</div></div>" : "";
   // the key in a sign-in form the reader sends (keep("pw")). Where the bank's service worker answers it (nav), Save moves
   // the whole page: a POST to keysaved, which the worker turns back to the bank on the Sync screen without reading it or
   // letting it reach the site (app/web/sw.js), the one sign-in Safari and iCloud Passwords offer for (the owner, 9 Dec
@@ -19481,7 +19491,7 @@ function keyBoard(o){
   // (about:blank takes no form data), then the form goes, which Chrome's own manager takes as a sign-in that worked.
   // Either way the reader then says whether it offered
   const pwForm = () => !V.pwForm ? "" : '<form class="sy sy-pwform" data-form="pwsave" ' + (V.pwForm.nav ? 'method="post" action="keysaved"' : 'method="get" action="about:blank" target="sy-pwsink"') + ' autocomplete="on">' +
-    '<p class="muted">Tap Save, and your browser should offer to keep your key in your passwords.</p>' +
+    '<p class="muted">Tap Save, and your ' + DEV() + (SAFE_PW() ? " should" : " may") + " offer to keep your key in your passwords.</p>" +
     '<div class="sy-field"><label for="sy-pwu">Name</label><input id="sy-pwu" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" value="' + esc(V.pwForm.name) + '"></div>' +
     '<div class="sy-field"><label for="sy-pwp">Sync key</label><input id="sy-pwp" name="password" type="password" autocomplete="current-password" value="' + esc(V.pwForm.raw) + '"></div>' +
     '<div class="row"><button class="btn accent" type="submit">Save</button><button class="btn ghost" type="button" data-act="pwcancel">Cancel</button></div></form>' +
@@ -19490,6 +19500,8 @@ function keyBoard(o){
   const pwNav = () => new Promise(res => { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (!c || !window.MessageChannel) return res(false);
     const ch = new MessageChannel(), t = setTimeout(() => res(false), 1000); ch.port1.onmessage = e => { clearTimeout(t); res(e.data === "keysaved"); };
     try { c.postMessage("keysaved?", [ch.port2]); } catch(e){ clearTimeout(t); res(false); } });
+  const WIPE = () => { try { return typeof iosWipe === "function" && iosWipe(); } catch(e){ return false; } };
+  const WIPE_SAY = () => WIPE() ? '<p class="muted sy-wipe">The browser on an iPhone or iPad can clear a site left unopened for seven days, and this ' + DEV() + "’s sign-in with it. Your saved key gets you back in. On your Home Screen (Share, then Add to Home Screen) the bank is kept.</p>" : "";
   const STANDALONE = () => { try { return !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); } catch(e){ return false; } };
   const SAFE_PW = () => !(STANDALONE() && /iPhone|iPad|Macintosh/.test(navigator.userAgent || "") && !window.PasswordCredential);
 
@@ -19526,7 +19538,7 @@ function keyBoard(o){
     if (V.view === "key") return '<div class="sy-status"><span class="sy-dot"></span><span>Sync is on <small>· your progress is on its way</small></span></div>' + msg +
       '<div class="sy-head"><h5>Your sync key</h5></div>' + keyBox(V.key || SYNC.key()) +
       '<p class="muted">It opens your progress on any device. Keep it where you will still find it if you lose this ' + here + ".</p>" +
-      '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords", true) + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" + pwForm() + pwNote(st) +
+      '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords", true) + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" + pwForm() + pwNote(st) + (st.keySaved ? "" : WIPE_SAY()) +
       '<div class="row"><button class="btn ' + (st.keySaved ? "accent" : "ghost") + '" type="button" data-act="done">Done</button><span class="sy-small">' + (st.keySaved ? "You can see it again here at any time." : "Not saved yet: Today will remind you.") + "</span></div>";
     const said = st.keySaved ? (st.ways.includes("pw") ? "Offered to your passwords" : st.ways.includes("file") ? "Saved as a file" : st.ways.includes("mail") ? "In a mail draft to yourself" : st.ways.includes("typed") ? "You typed it in here" : "Copied") + (st.at ? " on " + new Date(st.at).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "") + "." : "Not saved anywhere yet.";
     const more = V.more || V.fold || V.rekey || V.confirm || V.kind;
@@ -19536,7 +19548,7 @@ function keyBoard(o){
       (more ? "" : '<button type="button" class="sy-fold sy-morefold" data-act="more" aria-expanded="false">Your sync key, signing out and more ' + ic("chev") + "</button>") +
       (!more ? "" : '<button type="button" class="sy-fold sy-morefold" data-act="more" aria-expanded="true">Your sync key, signing out and more ' + ic("chev") + "</button>" +
       '<div class="rds-row"><div class="rds-txt"><b>Your sync key</b><p>' + said + '</p></div><button class="chip" type="button" data-act="showkey">' + (V.fold ? "Hide" : "Show") + "</button></div>" +
-      (V.fold && SYNC.key() ? keyBox(SYNC.key()) + '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords") + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" + pwForm() + pwNote(st) : "") +
+      (V.fold && SYNC.key() ? keyBox(SYNC.key()) + '<div class="sy-saves">' + saveBtn(st, "pw", "key", "Save to my passwords", "Offered to your passwords") + saveBtn(st, "file", "file", "Save a file", "File saved") + saveBtn(st, "mail", "mail", "Email it to myself", "Draft opened") + saveBtn(st, "copy", "copy", "Copy", "Copied") + "</div>" + pwForm() + pwNote(st) + (st.keySaved ? "" : WIPE_SAY()) : "") +
       recRow() + kindRow(st, here, err) + '<div class="rds-row"><div class="rds-txt"><b>Someone else saw your key?</b><p>Change it: the old one stops working everywhere, and your devices here follow by themselves.</p></div><button class="chip" type="button" data-act="rekeyask">Change key</button></div>' +
       (V.rekey ? '<div class="sy-confirm"><b>Change your sync key?</b><p class="muted">Your progress moves to a new account with a new key, and the old key stops working everywhere.' + followSay() + " Computers signed in with the old key are signed out: answers on them not yet sent, and any waiting sealed on a computer, are lost. Your account’s days on the server start again; this " + here + "’s Time Machine keeps its own, and keeps one now.</p>" + err +
         '<div class="row"><button class="btn accent" type="button" data-act="rekeygo"' + (V.busy ? " disabled" : "") + ">" + (V.busy ? "Changing…" : "Change key") + '</button><button class="btn ghost" type="button" data-act="nevermind">Cancel</button></div></div>' : "") +
@@ -19833,8 +19845,20 @@ function keyBoard(o){
     const el = [...panes].map(p => p.querySelector(".sy-msg.fade")).find(Boolean);
     if (el && RD.motion && RD.motion.collapse) RD.motion.collapse(el, gone); else gone();
   }, 10000); }
-  function pwSent(){ setTimeout(() => { V.pwForm = null; V.pwAsk = true; draw(); fetch("sync.json", { cache: "no-store" }).catch(() => {}); }, 300); }
+  function pwSent(){ setTimeout(() => { V.pwForm = null; V.pwAsk = true; V.pwTried = true; V.pwHand = !SAFE_PW(); draw(); fetch("sync.json", { cache: "no-store" }).catch(() => {}); }, 300); }
   function draw(){ panes.forEach(p => { if (!p.isConnected){ panes.delete(p); return; } const h = html(); if (p._h !== h){ p._h = h; p.innerHTML = h; p.hidden = !h; } }); scanDraw(); }
+  // A password manager that is a browser extension does not read a form when it is sent. Apple's iCloud Passwords in
+  // Chrome (its code read 10 Dec 2026, version 3.4.1; the owner's Mac saves through it and was offered nothing) saves only
+  // what it followed: it classes the form and takes the name when the name's field gets a focusin, takes the password
+  // field from a focusin on it and its value from a change, and sends those when the page moves (or, for a form that
+  // moves no page, when a password field that had an input leaves the page). The key's form is filled in by the page
+  // and the reader types nothing, so as the form is sent the page says so itself: events only, in the same task as the
+  // send, nothing changed and no real focus (a phone would raise its keyboard). Not before the send: after them that
+  // extension takes any redraw or Cancel as the form sent. Safari and Chrome's own manager read the form themselves
+  function pwTell(f){
+    const u = f.querySelector("#sy-pwu"), k = f.querySelector("#sy-pwp"), fire = (el, t, C) => { try { if (el) el.dispatchEvent(new (C || Event)(t, { bubbles: true })); } catch(e){} };
+    fire(u, "focusin", window.FocusEvent); fire(k, "focusin", window.FocusEvent); fire(k, "change"); fire(k, "input"); fire(u, "input");
+  }
   SYNC.listen(() => { if (SYNC.followed && SYNC.followed()){ V.msg = "Your sync key was changed on another of your devices, and this one followed by itself."; V.plain = false; V.devs = null; V.rec = null; devsAt = 0; recAt = 0; if (live()){ devsLoad(); recLoad(); } }
     const k = SYNC.newKey && SYNC.newKey(); if (k){ V.view = "key"; V.key = k; V.devs = null; V.rec = null; V.msg = "Your progress is back. Your sync key has been changed because your devices were lost: save the new one."; V.plain = false; recAt = 0; recLoad(); } draw(); try { RD.fire("sync", "state"); } catch(e){} });
   setInterval(() => { if (panes.size && SYNC.state().on) draw(); }, 10000);   // "In step · N s ago" stays true
@@ -19854,8 +19878,11 @@ function keyBoard(o){
       // credentials.store() resolves and shows nothing, and a form the page sends by itself is not one a browser offers
       // for. What every browser offers for is a sign-in form the reader can see and sends: so the key is shown in one,
       // filled in, and the reader taps Save (pwForm). It goes to an empty frame at about:blank, so nothing leaves the page
-      if (!SAFE_PW()){ V.pwAsk = true; return; }   // a Home Screen app on an Apple device: nothing to try
-      V.pwForm = { name, raw, nav: await pwNav() }; V.pwAsk = false; return;
+      // a Home Screen app on an Apple device: the page-moving form where the worker answers (whether the phone offers
+      // there is not known: Apple says nothing, and it is the form Safari offers for); without it, the way by hand
+      const nav = await pwNav();
+      if (!SAFE_PW() && !nav){ V.pwAsk = true; V.pwHand = true; V.pwTried = false; return; }
+      V.pwForm = { name, raw, nav }; V.pwAsk = false; V.pwHand = false; V.pwTried = true; return;
     } else if (how === "file"){
       const text = "Your sync key for the practice bank\n\n" + K + "\n\nOn another device of your own, open the bank, go to Settings, Sync & backup, and choose Sign in.\nKeep this file private: the key opens your progress.\n";
       const url = URL.createObjectURL(new Blob([text], { type: "text/plain" })), a = mk("a"); a.href = url; a.download = "practice-bank-sync-key.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -19863,11 +19890,21 @@ function keyBoard(o){
       const body = "My sync key for the practice bank: " + K + "\n\nOn another device of my own: Settings, Sync & backup, Sign in.";
       location.href = "mailto:?subject=" + encodeURIComponent("My practice bank sync key") + "&body=" + encodeURIComponent(body);
     } else if (how === "copy"){
-      let ok = false; try { await navigator.clipboard.writeText(K); ok = true; } catch(e){}
-      if (!ok){ const t = mk("textarea"); t.value = K; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); try { ok = await copyText(t); } catch(e){} t.remove(); }
-      if (!ok){ V.err = "This browser would not copy it: select the key above and copy it by hand."; draw(); return; }
+      if (!(await clip(K))){ V.err = "This browser would not copy it: select the key above and copy it by hand."; draw(); return; }
     }
     await SYNC.kept(how);
+  }
+  async function clip(text){
+    let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch(e){}
+    if (!ok){ const t = mk("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); try { ok = await copyText(t); } catch(e){} t.remove(); }
+    return ok;
+  }
+  // one of the three things to add by hand (pwHand): copied, and its chip says so for a moment. Not counted as saved
+  async function handCopy(which){
+    let K = V.key || SYNC.key(); if (!K && which === "key") try { await SYNC.unlock(); K = SYNC.key(); } catch(e){}
+    const text = which === "site" ? location.host : which === "name" ? "Reader " + (SYNC.reader() || "") : (K || "").replace(/ /g, "");
+    if (!text || !(await clip(text))){ V.err = "This browser would not copy it: select it and copy it by hand."; draw(); return; }
+    V.cpd = which; draw(); setTimeout(() => { if (V.cpd === which){ V.cpd = ""; draw(); } }, 2000);
   }
 
   // ---- what the pane's buttons do ----
@@ -19930,8 +19967,10 @@ function keyBoard(o){
     if (a === "reload"){ location.reload(); return; }
     if (a === "forget"){ SYNC.forget(); V.view = ""; draw(); try { renderSoon(); } catch(e){} return; }
     if (a === "pwcancel"){ V.pwForm = null; draw(); return; }
-    if (a === "pwyes"){ V.pwAsk = false; await SYNC.kept("pw"); draw(); try { renderSoon(); } catch(e){} return; }
-    if (a === "copy") V.pwAsk = false;
+    if (a === "pwyes"){ V.pwAsk = false; V.pwHand = false; await SYNC.kept("pw"); draw(); try { renderSoon(); } catch(e){} return; }
+    if (a === "pwno"){ V.pwHand = true; draw(); return; }
+    if (a === "cp"){ await handCopy(event_x); return; }
+    if (a === "copy"){ V.pwAsk = false; V.pwHand = false; }
     if (["pw", "file", "mail", "copy"].includes(a)){ await keep(a); draw(); try { renderSoon(); } catch(e){} return; }
   }
   async function signInShared(root){
@@ -19971,7 +20010,7 @@ function keyBoard(o){
     });
     p.addEventListener("keydown", e => { const i = e.target.closest && e.target.closest(".sy-cells input"); if (!i || e.key !== "Backspace" || i.value) return; const all = [...p.querySelectorAll(".sy-cells input")], k = all.indexOf(i); if (k > 0){ all[k - 1].value = ""; all[k - 1].focus(); e.preventDefault(); } });
     // the key's sign-in form is really sent (into its empty frame): a browser offers to save only for one that is
-    p.addEventListener("submit", e => { if (e.target.dataset.form === "pwsave"){ if (!(V.pwForm && V.pwForm.nav)) pwSent(); return; } e.preventDefault(); if (e.target.dataset.form === "signin") signIn(p); else if (e.target.dataset.form === "shared") signInShared(p); else if (e.target.dataset.form === "relock") relock(p); });
+    p.addEventListener("submit", e => { if (e.target.dataset.form === "pwsave"){ pwTell(e.target); if (!(V.pwForm && V.pwForm.nav)) pwSent(); return; } e.preventDefault(); if (e.target.dataset.form === "signin") signIn(p); else if (e.target.dataset.form === "shared") signInShared(p); else if (e.target.dataset.form === "relock") relock(p); });
     panes.add(p); p._h = html(); p.innerHTML = p._h; p.hidden = !p._h;
     if (SYNC.state().on && !SYNC.shared()){ devsAt = 0; devsLoad(); recAt = 0; recLoad(); }
     return p;
@@ -19998,13 +20037,15 @@ function keyBoard(o){
     try { await SYNC.ready(); await SYNC.started(); } catch(e){}
     const st = SYNC.state(); if (!st.on || st.shared || st.status === "stopped") return;
     if (!SYNC.key()) try { await SYNC.unlock(); } catch(e){}
-    V.view = ""; V.more = true; V.fold = !!SYNC.key(); V.pwForm = null; V.pwAsk = true; RD.openSettings("sync", { find: "Sync" }); setTimeout(draw, 120);
+    V.view = ""; V.more = true; V.fold = !!SYNC.key(); V.pwForm = null; V.pwAsk = true; V.pwTried = true; V.pwHand = !SAFE_PW(); RD.openSettings("sync", { find: "Sync" }); setTimeout(draw, 120);
   };
 
   // ---- Today: one quiet line while the key is kept nowhere ----
   RD.syncLine = () => {
     const st = SYNC.state(); if (!st.on || st.keySaved || st.status === "stopped") return null;
-    const n = mk("div", "sy-today"); n.innerHTML = ic("key") + '<span>Save your sync key so you can always get back in. <button type="button">Save it</button></span>';
+    // in a browser tab on an iPhone or iPad the reason is nearer (the owner, 10 Dec 2026): the browser clears a site left
+    // unopened for seven days (iosWipe, 310), this device's sign-in with it, and the key is then the way back
+    const n = mk("div", "sy-today"); n.innerHTML = ic("key") + "<span>" + (WIPE() ? "Save your sync key: on an iPhone or iPad the browser can clear a site left unopened for seven days, and the key is your way back in." : "Save your sync key so you can always get back in.") + ' <button type="button">Save it</button></span>';
     n.querySelector("button").addEventListener("click", () => RD.syncKey());
     return n;
   };
