@@ -54,7 +54,7 @@
 </script>
 <!--bank:begin-->
 <title>RACP Practice Bank · Beta</title>
-<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.5.0","beta":9,"base":"1.4.3","baseId":"ec6d81c603664c4467696f599155df4d88d9061d7af8f81ce8b6db7e24d77fae","built":"2026-12-09","src":"3a6bf12c2bf3"}</script>
+<script id="bank-build">window.BANK_BUILD={"channel":"beta","version":"1.5.0","beta":10,"base":"1.4.3","baseId":"ec6d81c603664c4467696f599155df4d88d9061d7af8f81ce8b6db7e24d77fae","built":"2026-12-10","src":"0931a7167ed4"}</script>
 <script id="bank-beta">
 /* ================= the beta tools: only a beta page carries this script (app/beta/README.md) =================
    tools/build.py puts it after the build stamp of a page stamped "beta"; tools/channel.py leaves it out of the build id
@@ -19333,7 +19333,7 @@ function keyBoard(o){
         '<ul class="rds-foot">' + a.devs.map(d => "<li>" + tx(d.n || (d.k === "own" ? "Device" : "Work computer"), 40) + " · " + (d.k === "own" ? "own" : "work computer") + " · added " + tx(dayOf(d.i), 20) + "</li>").join("") + "</ul>" +
         '<p class="rds-foot">' + tx("Made " + dayOf(a.made) + ". Last change " + dayOf(a.last) + ", " + a.n + " changes in all. " + (I ? (I.answers == null ? "No daily copy to count answers from yet." : I.answers + " answers in the copy of " + dayOf(I.copied) + ".") : "Counting answers…"), 300) + "</p>" +
         '<p class="rds-foot">Check with them that this is theirs (their devices, when they last studied). A wrong one is seen at once by the real reader, whose devices then say the key was changed; they lose nothing.</p>' +
-        '<form class="bd-rcvgo"><input type="text" name="letters" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="The seven letters on their device" placeholder="The seven letters on their device"><button type="submit" class="btn accent"' + (RV.busy ? " disabled" : "") + ">" + (RV.busy ? "Approving…" : "Approve") + "</button></form>" +
+        '<form class="bd-rcvgo"><input type="text" name="letters" maxlength="9" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore autocapitalize="characters" spellcheck="false" aria-label="The seven letters on their device" placeholder="The seven letters on their device"><button type="submit" class="btn accent"' + (RV.busy ? " disabled" : "") + ">" + (RV.busy ? "Approving…" : "Approve") + "</button></form>" +
         err + '<div class="row"><button class="btn ghost" type="button" data-rcvback>Back to the list</button></div>';
     }
     body.onchange = e => { const f = e.target.closest && e.target.closest(".bd-rcvfile"); if (!f || !f.files || !f.files[0]) return;
@@ -19478,8 +19478,13 @@ function keyBoard(o){
   // name to use, for saving it yourself): the three things a password manager asks for, each with its own Copy
   const DEV = () => /iPhone/.test(navigator.userAgent || "") ? "phone" : /iPad/.test(navigator.userAgent || "") || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1) ? "iPad" : "browser";
   const pwRow = (lab, val, which) => '<div class="sy-hand"><span><small>' + lab + "</small><b>" + val + '</b></span><button class="chip" type="button" data-act="cp" data-x="' + which + '">' + (V.cpd === which ? "Copied" : "Copy") + "</button></div>";
+  // the sync key's name in a password manager, the same on every device (the owner, 10 Dec 2026: "each text field offers the
+  // right saved thing"). A manager fills the login whose user name matches the one a form already holds (measured in
+  // Chromium with four saved: an empty name filled the one used last, the board's), so the save form, the card by hand and
+  // both forms that ask for the key all say it; the board's forms say "board" and the sync code's boxes ask for nothing
+  const PW_NAME = "Sync key", PW_USER = '<input type="text" name="username" autocomplete="username" value="' + PW_NAME + '" readonly class="sy-hid" tabindex="-1" aria-hidden="true">';
   const pwHand = () => '<p class="muted">Add it by hand: in ' + (DEV() === "browser" ? "your password manager" : "your Passwords app") + ", make a new password and copy these in.</p>" +
-    (location.host ? pwRow("Website", esc(location.host), "site") : "") + pwRow("User name", "Reader " + esc(SYNC.reader() || ""), "name") + pwRow("Password", "Your sync key", "key");
+    (location.host ? pwRow("Website", esc(location.host), "site") : "") + pwRow("User name", PW_NAME, "name") + pwRow("Password", "Your sync key", "key");
   const pwNote = st => V.pwAsk && !st.ways.includes("pw") ? '<div class="sy-confirm">' +
     (V.pwTried === false ? "<b>Save it in your Passwords app</b>" + '<p class="muted">The Home Screen app could not ask your ' + DEV() + " to save it.</p>" : "<b>Did your " + DEV() + " offer to save it?</b>") +
     (V.pwHand ? pwHand() : "") +
@@ -19521,7 +19526,7 @@ function keyBoard(o){
     if (V.view === "signin") return '<div class="sy-head"><h5>Sign in</h5><button class="chip" type="button" data-act="cancel">Cancel</button></div>' + whose() +
       '<p class="muted">Already using sync on another device of your own? Type your sync key here, or let your browser fill it in.</p>' +
       // a sign-in form the browser knows: the key is a password to it, so one saved from "Save to my passwords" is offered here
-      '<form class="sy" data-form="signin"><input type="text" name="username" autocomplete="username" class="sy-hid" tabindex="-1" aria-hidden="true">' +
+      '<form class="sy" data-form="signin">' + PW_USER +
       '<div class="sy-field"><label for="sy-kin">Your sync key</label><input id="sy-kin" name="password" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="20 letters and numbers"></div>' +
       err + '<div class="row"><button class="btn accent" type="submit"' + (V.busy ? " disabled" : "") + ">" + (V.busy ? "Signing in…" : "Sign in") + "</button></div></form>" +
       '<p class="sy-small">Signing in brings your progress here and joins this ' + here + "'s own to it. Nothing is lost on either side.</p>";
@@ -19562,7 +19567,7 @@ function keyBoard(o){
     if (st.kind !== "signed" || !V.lk) return "";
     if (V.lk.w !== "none") return '<p class="sy-msg plain">' + esc(V.lk.say) + "</p>";
     return '<div class="sy-confirm"><b>Type your sync key once</b><p class="muted">' + esc(V.lk.say) + "</p>" +
-      '<form class="sy" data-form="relock"><input type="text" name="username" autocomplete="username" class="sy-hid" tabindex="-1" aria-hidden="true">' +
+      '<form class="sy" data-form="relock">' + PW_USER +
       '<div class="sy-field"><label for="sy-kin3">Your sync key</label><input id="sy-kin3" name="password" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="20 letters and numbers"></div>' +
       (V.err ? '<p class="sy-msg plain" role="alert">' + V.err + "</p>" : "") + '<div class="row"><button class="btn accent" type="submit"' + (V.busy ? " disabled" : "") + ">" + (V.busy ? "Opening…" : "Open") + "</button></div></form></div>";
   }
@@ -19661,7 +19666,7 @@ function keyBoard(o){
       '<button class="btn ghost" type="button" data-act="scan">' + ic("scan") + "<span>Scan the computer's code</span></button>";
     if (A.step === 1) return head + '<p class="muted">On the computer, open <b>hne.health</b> and choose <b>Sign in</b>. ' + (canScan() ? "Scan the square code it shows, or type its seven letters." : "Type the seven letters it shows.") + '</p><div class="sy-scanrow">' + scan + "</div>" +
       (V.scanSay ? '<p class="sy-small" role="status">' + V.scanSay + "</p>" : "") +
-      '<div class="sy-cells">' + [0, 1, 2, 3, "", 4, 5, 6].map(i => i === "" ? "<i></i>" : '<input maxlength="7" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Letter ' + (i + 1) + '"' + (V.busy ? " disabled" : "") + ">").join("") + "</div>" + err;
+      '<div class="sy-cells">' + [0, 1, 2, 3, "", 4, 5, 6].map(i => i === "" ? "<i></i>" : '<input maxlength="7" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore aria-label="Letter ' + (i + 1) + '"' + (V.busy ? " disabled" : "") + ">").join("") + "</div>" + err;
     if (A.step === 2) return head + (A.again ? '<p class="muted">This computer is already signed in to your sync. Choose how much longer.</p>' : "") +
       '<div class="rds-row rds-stackrow"><div class="rds-txt"><b>Keep it signed in</b></div>' + segOf("addhow", [["shift", "This shift"], ["d30", "30 days"], ["own", "My own"]], A.how) + '<p class="sy-small">' + HOW[A.how]() + "</p></div>" + err +
       '<div class="row"><button class="btn accent" type="button" data-act="addgo"' + (V.busy ? " disabled" : "") + ">" + (V.busy ? "Adding…" : "Add") + '</button><button class="btn ghost" type="button" data-act="addno">Cancel</button></div>';
@@ -19870,7 +19875,7 @@ function keyBoard(o){
     // the key: the one just shown (a new one), or this device's (a signed-in device opens it first)
     let K = V.key || SYNC.key(); if (!K) try { await SYNC.unlock(); K = SYNC.key(); } catch(e){}
     if (!K){ V.err = "Your key could not be opened just now. Try again in a moment."; draw(); return; }
-    const name = "Reader " + SYNC.reader(), raw = K.replace(/ /g, "");
+    const name = PW_NAME, raw = K.replace(/ /g, "");
     if (how === "pw"){
       // the browser's own password store where it has one to call; otherwise an ordinary sign-in form, filled and sent
       // by the page, which browsers offer to save (the browser test of the screens' design round, 8 Dec 2026)
@@ -19902,7 +19907,7 @@ function keyBoard(o){
   // one of the three things to add by hand (pwHand): copied, and its chip says so for a moment. Not counted as saved
   async function handCopy(which){
     let K = V.key || SYNC.key(); if (!K && which === "key") try { await SYNC.unlock(); K = SYNC.key(); } catch(e){}
-    const text = which === "site" ? location.host : which === "name" ? "Reader " + (SYNC.reader() || "") : (K || "").replace(/ /g, "");
+    const text = which === "site" ? location.host : which === "name" ? PW_NAME : (K || "").replace(/ /g, "");
     if (!text || !(await clip(text))){ V.err = "This browser would not copy it: select it and copy it by hand."; draw(); return; }
     V.cpd = which; draw(); setTimeout(() => { if (V.cpd === which){ V.cpd = ""; draw(); } }, 2000);
   }
