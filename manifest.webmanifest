@@ -1,5 +1,5 @@
 {
- "name": "RACP Practice Bank Beta",
+ "name": "Practice Bank Beta",
  "short_name": "Bank Beta",
  "id": "./",
  "start_url": "./",
@@ -8,7 +8,7 @@
  "background_color": "#F3F5F8",
  "theme_color": "#C2185B",
  "lang": "en-AU",
- "description": "Practice questions, spaced review and a study plan for the RACP Divisional Written Examination.",
+ "description": "Practice questions, spaced review and a study plan.",
  "icons": [
   {
    "src": "icon-192.png",
