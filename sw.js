@@ -1,17 +1,35 @@
 /* The practice bank's service worker: the whole bank is kept on the device so it opens offline, and a new version is
    fetched in the background and offered to the reader ("A new version is ready"), never swapped in under them.
    VERSION and FILES are filled in by tools/build.py. */
-const VERSION = "e0865956e1b3b996", CACHE = "bank-" + VERSION, FILES = ["./", "apple-touch-icon.png", "favicon-32.png", "fonts/barlow-condensed-latin-215a93c6.woff2", "fonts/barlow-condensed-latin-3787a5a4.woff2", "fonts/barlow-condensed-latin-460f141e.woff2", "fonts/barlow-condensed-latin-ext-9d351bd9.woff2", "fonts/barlow-condensed-latin-ext-a6ff9214.woff2", "fonts/barlow-condensed-latin-ext-aef7edf5.woff2", "fonts/bricolage-grotesque-latin-a79fdb52.woff2", "fonts/bricolage-grotesque-latin-ext-776f6dca.woff2", "fonts/fonts.css", "fonts/geist-latin-19f9c925.woff2", "fonts/geist-latin-ext-824f485b.woff2", "fonts/geist-mono-latin-684ad5b5.woff2", "fonts/geist-mono-latin-ext-1a189eb9.woff2", "fonts/ibm-plex-mono-latin-6e618344.woff2", "fonts/ibm-plex-mono-latin-7ced5342.woff2", "fonts/ibm-plex-mono-latin-ext-18f64127.woff2", "fonts/ibm-plex-mono-latin-ext-7ba7a2b0.woff2", "fonts/ibm-plex-sans-latin-e2291e84.woff2", "fonts/ibm-plex-sans-latin-ext-d160e209.woff2", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg", "manifest.webmanifest", "web.css"];
+const VERSION = "6087e786fae5503e", CACHE = "bank-" + VERSION, FILES = ["./", ".nojekyll", "CNAME", "apple-touch-icon.png", "bank.sealed", "favicon-32.png", "fonts/barlow-condensed-latin-215a93c6.woff2", "fonts/barlow-condensed-latin-3787a5a4.woff2", "fonts/barlow-condensed-latin-460f141e.woff2", "fonts/barlow-condensed-latin-ext-9d351bd9.woff2", "fonts/barlow-condensed-latin-ext-a6ff9214.woff2", "fonts/barlow-condensed-latin-ext-aef7edf5.woff2", "fonts/bricolage-grotesque-latin-a79fdb52.woff2", "fonts/bricolage-grotesque-latin-ext-776f6dca.woff2", "fonts/fonts.css", "fonts/geist-latin-19f9c925.woff2", "fonts/geist-latin-ext-824f485b.woff2", "fonts/geist-mono-latin-684ad5b5.woff2", "fonts/geist-mono-latin-ext-1a189eb9.woff2", "fonts/ibm-plex-mono-latin-6e618344.woff2", "fonts/ibm-plex-mono-latin-7ced5342.woff2", "fonts/ibm-plex-mono-latin-ext-18f64127.woff2", "fonts/ibm-plex-mono-latin-ext-7ba7a2b0.woff2", "fonts/ibm-plex-sans-latin-e2291e84.woff2", "fonts/ibm-plex-sans-latin-ext-d160e209.woff2", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg", "manifest.webmanifest", "robots.txt", "web.css"];
 // Each file is asked of the site ("no-cache": the browser checks its own copy with the site before using it). GitHub Pages
 // lets a browser keep a file for 10 minutes, and a worker that took the browser's copy of the page inside those 10 minutes
 // kept the old page under the new version's name: Update now then loaded the old page until the release after (B52).
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "no-cache" }))))); });
+// a sealed site (app/web/door.js): the lock a cache's bank.sealed is under, from its first three bytes
+const lockIn = c => c.match("bank.sealed").then(r => r ? r.arrayBuffer() : null).then(b => { const u = b && b.byteLength >= 3 && new Uint8Array(b, 0, 3); return u && u[0] === 1 ? u[1] * 256 + u[2] : null; });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("bank-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async ks => {
+    const old = ks.filter(k => k.startsWith("bank-") && k !== CACHE);
+    // a new lock: keep the last file this device could open (door-keep, one file), so a device that cannot get the new
+    // key still opens what it had, offline included (rule 4 of the door: never move to a version it cannot open). The
+    // door deletes it once a file under the site's newest lock has opened on this device. Only into an empty keep: a
+    // device still behind after one lock for everyone must not lose the file it opens to one it never could. An update
+    // under the same lock keeps nothing
+    try {
+      const now = await lockIn(await caches.open(CACHE));
+      if (now !== null && !(await caches.has("door-keep") && await caches.match("bank.sealed", { cacheName: "door-keep" })))
+        for (const k of old.reverse()){ const c = await caches.open(k), g = await lockIn(c);
+          if (g !== null && g !== now){ await (await caches.open("door-keep")).put("bank.sealed", await c.match("bank.sealed")); break; } }
+    } catch(err){}
+    await Promise.all(old.map(k => caches.delete(k)));
+  }).then(() => self.clients.claim()));
 });
 self.addEventListener("message", e => { if (e.data === "update-now") self.skipWaiting();
   // the page asks before it shows Save to my passwords' page-moving form (below): an older worker does not answer
-  else if (e.data === "keysaved?" && e.ports && e.ports[0]) e.ports[0].postMessage("keysaved"); });
+  else if (e.data === "keysaved?" && e.ports && e.ports[0]) e.ports[0].postMessage("keysaved");
+  // and the door's, before it sends the passphrase's sign-in form here (app/web/door.js)
+  else if (e.data === "doorsaved?" && e.ports && e.ports[0]) e.ports[0].postMessage("doorsaved"); });
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   // Save to my passwords (28-sync.js): the sync key in a sign-in form whose Save moves the whole page, the one sign-in
@@ -20,6 +38,11 @@ self.addEventListener("fetch", e => {
   // Sync screen (770-deep-links.js, #keysaved)
   if (r.method === "POST" && u.origin === self.location.origin && u.pathname === new URL("keysaved", self.registration.scope).pathname) {
     e.respondWith(Response.redirect(new URL("./#keysaved", self.registration.scope).href, 303)); return;
+  }
+  // the door's passphrase (a sealed site, app/web/door.js), sent as a sign-in so the browser offers to save it: answered
+  // here and never read, back to the bank, which opens with the key the door has already kept
+  if (r.method === "POST" && u.origin === self.location.origin && u.pathname === new URL("doorsaved", self.registration.scope).pathname) {
+    e.respondWith(Response.redirect(new URL("./", self.registration.scope).href, 303)); return;
   }
   if (r.method !== "GET") return;
   if (u.origin !== self.location.origin) return;
@@ -30,6 +53,14 @@ self.addEventListener("fetch", e => {
   if (u.pathname === new URL("sync.json", self.registration.scope).pathname) return;
   // nor is the passcode gate's switch (app/web/gate.js): it is read fresh each time a device that has not given it opens
   if (u.pathname === new URL("gate.json", self.registration.scope).pathname) return;
+  // nor the door's settings (app/web/door.js): new phrases, a new lock, the switch
+  if (u.pathname === new URL("door.json", self.registration.scope).pathname) return;
+  // the sealed bank asked for past every cache (the door, after a file that would not open: a broken download): from the
+  // site, and kept in place of the broken one
+  if (u.pathname === new URL("bank.sealed", self.registration.scope).pathname && r.cache === "reload") {
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put("bank.sealed", c)); } return res; }));
+    return;
+  }
   // the phone's QR reader (sync step 5b): not fetched with the bank, only when Scan needs it; kept from then on, so it
   // works offline after its first use (a new version's cache fetches it again the next time)
   if (u.pathname.startsWith(new URL("jsqr/", self.registration.scope).pathname)) {
