@@ -542,6 +542,9 @@ const SYNCCORE = (function(){
   // a work computer's sign-out, just done: said once, above the ways in
   function shownOut(){
     var o = null; try { o = JSON.parse(sessionStorage.getItem(P + "sync-said") || "null"); } catch(e){}
+    // End or Remove cleared this device, and the bank has not opened since: every tab says why, not only the one that did
+    // the clearing (B139), from the reason the clearing mark carries (316-sync.js clearOwn)
+    if (!o) try { var cm = JSON.parse(localStorage.getItem(P + "sync-clear") || "null"); if (cm && (cm.w === "removed" || cm.w === "cleared")) o = { w: cm.w, n: +cm.n || 0 }; } catch(e){}
     var t = $(".door-out"); if (!o || !/^(out|time|phone|gone|over|removed|cleared|switch)$/.test(o.w || "")){ t.hidden = true; return false; }
     try { sessionStorage.removeItem(P + "sync-said"); } catch(e){}
     saidW = o.w;
