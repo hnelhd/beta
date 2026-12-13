@@ -469,6 +469,17 @@ const SYNCCORE = (function(){
   // the passphrase: four words, made plain and stretched on the device, never sent
   var busy = false;
   input.addEventListener("input", function(){ input.removeAttribute("aria-invalid"); say(""); });
+  // the keyboard (B153): on a small iPhone, Safari left the foot of the focused box under its bar above the keyboard.
+  // When the part of the page left visible (visualViewport) ends less than 16 px below the box, the door gains room
+  // under the card for the keyboard and scrolls the box clear; the room goes when the keyboard does
+  function clearKb(){ var v = window.visualViewport, e = document.activeElement; if (!v) return;
+    if (!box.isConnected){ v.removeEventListener("resize", clearKb); return; }
+    if (!e || e.tagName !== "INPUT" || !box.contains(e) || !e.getClientRects().length){ box.style.paddingBottom = ""; return; }
+    // only a keyboard (or a bar over the page) at a normal zoom: no room, no scroll on a short window or after a pinch
+    var under = v.scale === 1 ? Math.floor(innerHeight - v.offsetTop - v.height) : 0; if (under < 1) under = 0; box.style.paddingBottom = under ? under + "px" : "";
+    var over = e.getBoundingClientRect().bottom + 16 - (v.offsetTop + v.height);
+    if (under && over > 0) box.scrollTo({ top: box.scrollTop + over, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  if (window.visualViewport){ window.visualViewport.addEventListener("resize", clearKb); box.addEventListener("focusin", function(){ setTimeout(clearKb, 0); }); }
   box.addEventListener("click", function(e){ var b = e.target.closest("[data-go]"); if (!b) return; say(""); if (box.dataset.view === "work" && b.dataset.go !== "work") stopPair(true);
     if (b.dataset.with !== "key") typedK = b.dataset.go === "newkey" || b.dataset.go === "whose" ? typedK : "";
     if (b.dataset.go === "own" || b.dataset.go === "nophone"){ var f = $(b.dataset.go === "own" ? "#door-key" : "#door-key2"); f.value = typedK ? SC.showK(typedK) : ""; sayIn(b.dataset.go, ""); }
@@ -675,6 +686,9 @@ const SYNCCORE = (function(){
   // offered to save one): the box is emptied before the bank replaces the page, and a pass from a link is plain text
   function passPlain(){ try { input.type = "text"; input.setAttribute("autocomplete", "off"); } catch(e){} }
   function passGone(){ try { input.value = ""; passPlain(); } catch(e){} }
+  // the pass's handle on the board's list, kept for the bank's journal to send (780-journal.js), so the board can give
+  // this reader the pass's label as a name. The first pass a device used stays; the words never are kept
+  function passVia(h){ try { if (typeof h === "string" && /^[A-Za-z0-9_-]{8}$/.test(h) && !/^[A-Za-z0-9_-]{8}$/.test(localStorage.getItem(P + "via") || "")) localStorage.setItem(P + "via", h); } catch(e){} }
   // anything else typed over a link's pass is a passphrase again: hidden, and offered to save
   input.addEventListener("input", function(){ var v = plain(input.value); if (input.type === "text" && v && v.split(" ").length !== 2){ input.type = "password"; input.setAttribute("autocomplete", "current-password"); } });
   async function passGo(v, K0){
@@ -706,11 +720,11 @@ const SYNCCORE = (function(){
     var fresh = !have[o.g];
     await take([{ g: o.g, key: o.key }], "own");
     // a pass for a lock newer than this page knows (a cached door one lock behind): kept, and the opening goes on
-    if (o.g > cf.g){ proved(o.g); try { sessionStorage.removeItem("door-pass"); sessionStorage.setItem("door-new", "pass"); } catch(e){} passGone(); done(""); opening(); go(); return; }
+    if (o.g > cf.g){ proved(o.g); try { sessionStorage.removeItem("door-pass"); sessionStorage.setItem("door-new", "pass"); } catch(e){} passVia(r.j.h); passGone(); done(""); opening(); go(); return; }
     if (!have[cf.g]){ if (fresh){ delete have[o.g]; delete unproved[o.g]; delete brought[o.g]; } done("This pass no longer opens the bank. Ask for a new one."); return; }
     proved(o.g); proved(cf.g);
     try { sessionStorage.removeItem("door-pass"); sessionStorage.setItem("door-new", "pass"); } catch(e){}
-    passGone(); done(""); opening(); go();
+    passVia(r.j.h); passGone(); done(""); opening(); go();
   }
   // ---- a device of the reader's own, or a work computer with no phone: the sync key ----
   async function signIn(K, kind, sayAt){
