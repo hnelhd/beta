@@ -6,7 +6,7 @@
  "scope": "./",
  "display": "standalone",
  "background_color": "#F3F5F8",
- "theme_color": "#C2185B",
+ "theme_color": "#0B7A6E",
  "lang": "en-AU",
  "description": "Practice questions, spaced review and a study plan.",
  "icons": [
