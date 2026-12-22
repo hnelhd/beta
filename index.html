@@ -388,6 +388,29 @@ const SYNCCORE = (function(){
     var g = lockOf(u);
     return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.subarray(3, 15), additionalData: enc.encode("bank|1|" + g) }, await aes(key, "decrypt"), u.subarray(15)));
   }
+  // the door's one other opening (tools/door.py, "reading-<sha256>.sealed"): sealed bytes in, the gzip bytes inside or
+  // null out, and nothing else. No request, nothing kept or stored, nothing shown, no word of why; the page that asks
+  // fetches the file, checks what comes back against what it pins, and keeps its own copy. It is no wall between the
+  // page and the key (the page reads the same store): it is here so that one file uses a bank key to open files.
+  // Everything is decided before the first wait: the file's own purpose (its first byte, never the bank's), a lock of 1
+  // or more (never the hand-over key), no sign-out under way and no shift over on this device (sync's mark, as the door
+  // reads it at its own opening; a sign-out spends seconds sending before the key goes), and a key for that lock in
+  // the store as it is now, not as the door found it: a work computer's sign-out and End or Remove take the key, and
+  // this stops with them
+  var READ_MAX = 8388608;   // tools/door.py READING_MAX
+  function reading(u){
+    try {
+      if (!(u instanceof Uint8Array) || u.length < 31 || u.length > READ_MAX || u[0] !== 2) return Promise.resolve(null);
+      var g = u[1] * 256 + u[2], m = mark(); if (g < 1 || ending || (m && over(m))) return Promise.resolve(null);
+      var o = SYNCCORE.keysRead()[g]; if (!o) return Promise.resolve(null);
+      var iv = u.slice(3, 15), body = u.slice(15), aad = enc.encode("reading|1|" + g);
+      return crypto.subtle.importKey("raw", un64(o.key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+        .then(function(h){ return crypto.subtle.sign("HMAC", h, enc.encode("door|1|r|" + g)); })
+        .then(function(k){ return aes(k, "decrypt"); })
+        .then(function(k){ return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv, additionalData: aad }, k, body); })
+        .then(function(t){ return new Uint8Array(t); }, function(){ return null; });
+    } catch(e){ return Promise.resolve(null); }
+  }
   // whether this device holds, or can silently get, the key for the lock the site serves now
   async function can(){ var j = await liveConf(); if (!j) return true; return !!(await climb(j)); }
   // the bank, written as it is unpacked. The first piece (up to the bank's own start, past its skeleton) is read before
@@ -397,7 +420,7 @@ const SYNCCORE = (function(){
   async function write(z){
     if (wrote) return; wrote = true;
     stopPair();
-    window.DOOR = { clr: clr0, can: can, version: 1, ending: ending ? 1 : 0, ended: endedA || undefined, switch: switchA || undefined, out: outA || undefined, take: function(){ var v = handing; handing = null; return v; } };
+    window.DOOR = { clr: clr0, can: can, version: 1, ending: ending ? 1 : 0, ended: endedA || undefined, switch: switchA || undefined, out: outA || undefined, take: function(){ var v = handing; handing = null; return v; }, reading: reading };
     try { localStorage.setItem(GK, "1"); } catch(e){}
     var rd = new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip")).pipeThrough(new TextDecoderStream()).getReader(), first = "", x;
     while (!(x = await rd.read()).done){ first += x.value; if (first.indexOf("<!--bank:begin-->") >= 0) break; }
