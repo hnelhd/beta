@@ -297,7 +297,7 @@ const SYNCCORE = (function(){
   // (answers in the plain store, or a sync mark: a signed-out work computer keeps an empty store, the second think, F)
   var had = false; try { had = !!localStorage.getItem(P + "sync") || Object.keys(localStorage).some(function(k){
     if (!/^ra[c]p-bank/.test(k)) return false; var o = null; try { o = JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return true; }
-    return !!o && typeof o === "object" && ["ans", "srs", "keys", "nt", "papers", "flag", "cur"].some(function(f){ return o[f] && typeof o[f] === "object" && Object.keys(o[f]).length > 0; }); }); } catch(e){}
+    return !!o && typeof o === "object" && ["ans", "srs", "keys", "nt", "papers", "flag", "cur", "tr"].some(function(f){ return o[f] && typeof o[f] === "object" && Object.keys(o[f]).length > 0; }); }); } catch(e){}
   // a screen of the card: it grows or shrinks to the new one (as the mock does)
   function view(v){
     var h0 = d.classList.contains("door-ask") && card.offsetHeight;
