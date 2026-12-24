@@ -1,11 +1,21 @@
 /* The practice bank's service worker: the whole bank is kept on the device so it opens offline, and a new version is
    fetched in the background and offered to the reader ("A new version is ready"), never swapped in under them.
    VERSION and FILES are filled in by tools/build.py. */
-const VERSION = "89f8a49d8c0ec124", CACHE = "bank-" + VERSION, FILES = ["./", ".nojekyll", "CNAME", "apple-touch-icon.png", "bank.sealed", "favicon-32.png", "fonts/barlow-condensed-latin-215a93c6.woff2", "fonts/barlow-condensed-latin-3787a5a4.woff2", "fonts/barlow-condensed-latin-460f141e.woff2", "fonts/barlow-condensed-latin-ext-9d351bd9.woff2", "fonts/barlow-condensed-latin-ext-a6ff9214.woff2", "fonts/barlow-condensed-latin-ext-aef7edf5.woff2", "fonts/bricolage-grotesque-latin-a79fdb52.woff2", "fonts/bricolage-grotesque-latin-ext-776f6dca.woff2", "fonts/fonts.css", "fonts/geist-latin-19f9c925.woff2", "fonts/geist-latin-ext-824f485b.woff2", "fonts/geist-mono-latin-684ad5b5.woff2", "fonts/geist-mono-latin-ext-1a189eb9.woff2", "fonts/ibm-plex-mono-latin-6e618344.woff2", "fonts/ibm-plex-mono-latin-7ced5342.woff2", "fonts/ibm-plex-mono-latin-ext-18f64127.woff2", "fonts/ibm-plex-mono-latin-ext-7ba7a2b0.woff2", "fonts/ibm-plex-sans-latin-e2291e84.woff2", "fonts/ibm-plex-sans-latin-ext-d160e209.woff2", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg", "manifest.webmanifest", "robots.txt", "web.css"];
+const VERSION = "06f6c86105a41fb2", CACHE = "bank-" + VERSION, FILES = ["./", ".nojekyll", "CNAME", "apple-touch-icon.png", "bank.sealed", "favicon-32.png", "fonts/barlow-condensed-latin-215a93c6.woff2", "fonts/barlow-condensed-latin-3787a5a4.woff2", "fonts/barlow-condensed-latin-460f141e.woff2", "fonts/barlow-condensed-latin-ext-9d351bd9.woff2", "fonts/barlow-condensed-latin-ext-a6ff9214.woff2", "fonts/barlow-condensed-latin-ext-aef7edf5.woff2", "fonts/bricolage-grotesque-latin-a79fdb52.woff2", "fonts/bricolage-grotesque-latin-ext-776f6dca.woff2", "fonts/fonts.css", "fonts/geist-latin-19f9c925.woff2", "fonts/geist-latin-ext-824f485b.woff2", "fonts/geist-mono-latin-684ad5b5.woff2", "fonts/geist-mono-latin-ext-1a189eb9.woff2", "fonts/ibm-plex-mono-latin-6e618344.woff2", "fonts/ibm-plex-mono-latin-7ced5342.woff2", "fonts/ibm-plex-mono-latin-ext-18f64127.woff2", "fonts/ibm-plex-mono-latin-ext-7ba7a2b0.woff2", "fonts/ibm-plex-sans-latin-e2291e84.woff2", "fonts/ibm-plex-sans-latin-ext-d160e209.woff2", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg", "manifest.webmanifest", "robots.txt", "web.css"];
+const SEALED = "0330dad8cd6532582276f6008bda9d86342bda0188e16466f65c349922452ed0";
 // Each file is asked of the site ("no-cache": the browser checks its own copy with the site before using it). GitHub Pages
 // lets a browser keep a file for 10 minutes, and a worker that took the browser's copy of the page inside those 10 minutes
 // kept the old page under the new version's name: Update now then loaded the old page until the release after (B52).
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "no-cache" }))))); });
+// A sealed site: the bank kept must be this version's (SEALED, its SHA-256). While a new version is being published the site
+// can for a moment serve this worker with the bank before it, and a worker that kept that one opened it as the newest
+// version until the release after (B454). Not kept then: the version before stays, and the browser tries again at its
+// next look for a new version
+self.addEventListener("install", e => { e.waitUntil((async () => {
+  const c = await caches.open(CACHE); await c.addAll(FILES.map(f => new Request(f, { cache: "no-cache" })));
+  if (!SEALED) return;
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", await (await c.match("bank.sealed")).arrayBuffer()));
+  if (Array.from(h, x => x.toString(16).padStart(2, "0")).join("") !== SEALED){ await caches.delete(CACHE); throw new Error("the bank served is not this version's"); }
+})()); });
 // a sealed site (app/web/door.js): the lock a cache's bank.sealed is under, from its first three bytes
 const lockIn = c => c.match("bank.sealed").then(r => r ? r.arrayBuffer() : null).then(b => { const u = b && b.byteLength >= 3 && new Uint8Array(b, 0, 3); return u && u[0] === 1 ? u[1] * 256 + u[2] : null; });
 self.addEventListener("activate", e => {
