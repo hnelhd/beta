@@ -1,8 +1,8 @@
 /* The practice bank's service worker: the whole bank is kept on the device so it opens offline, and a new version is
    fetched in the background and offered to the reader ("A new version is ready"), never swapped in under them.
    VERSION and FILES are filled in by tools/build.py. */
-const VERSION = "207fa08873772450", CACHE = "bank-" + VERSION, FILES = ["./", ".nojekyll", "CNAME", "apple-touch-icon.png", "bank.sealed", "favicon-32.png", "fonts/barlow-condensed-latin-215a93c6.woff2", "fonts/barlow-condensed-latin-3787a5a4.woff2", "fonts/barlow-condensed-latin-460f141e.woff2", "fonts/barlow-condensed-latin-ext-9d351bd9.woff2", "fonts/barlow-condensed-latin-ext-a6ff9214.woff2", "fonts/barlow-condensed-latin-ext-aef7edf5.woff2", "fonts/bricolage-grotesque-latin-a79fdb52.woff2", "fonts/bricolage-grotesque-latin-ext-776f6dca.woff2", "fonts/fonts.css", "fonts/geist-latin-19f9c925.woff2", "fonts/geist-latin-ext-824f485b.woff2", "fonts/geist-mono-latin-684ad5b5.woff2", "fonts/geist-mono-latin-ext-1a189eb9.woff2", "fonts/ibm-plex-mono-latin-6e618344.woff2", "fonts/ibm-plex-mono-latin-7ced5342.woff2", "fonts/ibm-plex-mono-latin-ext-18f64127.woff2", "fonts/ibm-plex-mono-latin-ext-7ba7a2b0.woff2", "fonts/ibm-plex-sans-latin-e2291e84.woff2", "fonts/ibm-plex-sans-latin-ext-d160e209.woff2", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg", "manifest.webmanifest", "robots.txt", "web.css"];
-const SEALED = "83b1e080e50d8d5c2663ac79672f55a2b8de993f0432b5e537dba39a91c8258a";
+const VERSION = "20de22d91f453940", CACHE = "bank-" + VERSION, FILES = ["./", ".nojekyll", "CNAME", "apple-touch-icon.png", "bank.sealed", "favicon-32.png", "fonts/barlow-condensed-latin-215a93c6.woff2", "fonts/barlow-condensed-latin-3787a5a4.woff2", "fonts/barlow-condensed-latin-460f141e.woff2", "fonts/barlow-condensed-latin-ext-9d351bd9.woff2", "fonts/barlow-condensed-latin-ext-a6ff9214.woff2", "fonts/barlow-condensed-latin-ext-aef7edf5.woff2", "fonts/bricolage-grotesque-latin-a79fdb52.woff2", "fonts/bricolage-grotesque-latin-ext-776f6dca.woff2", "fonts/fonts.css", "fonts/geist-latin-19f9c925.woff2", "fonts/geist-latin-ext-824f485b.woff2", "fonts/geist-mono-latin-684ad5b5.woff2", "fonts/geist-mono-latin-ext-1a189eb9.woff2", "fonts/ibm-plex-mono-latin-6e618344.woff2", "fonts/ibm-plex-mono-latin-7ced5342.woff2", "fonts/ibm-plex-mono-latin-ext-18f64127.woff2", "fonts/ibm-plex-mono-latin-ext-7ba7a2b0.woff2", "fonts/ibm-plex-sans-latin-e2291e84.woff2", "fonts/ibm-plex-sans-latin-ext-d160e209.woff2", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg", "manifest.webmanifest", "robots.txt", "web.css"];
+const SEALED = "cbb5326c3ed84933d3cfc9f77ae563e56473bbf611ede9f314814870e5aa4b99";
 // Each file is asked of the site ("no-cache": the browser checks its own copy with the site before using it). GitHub Pages
 // lets a browser keep a file for 10 minutes, and a worker that took the browser's copy of the page inside those 10 minutes
 // kept the old page under the new version's name: Update now then loaded the old page until the release after (B52).
@@ -25,14 +25,22 @@ self.addEventListener("activate", e => {
     // key still opens what it had, offline included (rule 4 of the door: never move to a version it cannot open). The
     // door deletes it once a file under the site's newest lock has opened on this device. Only into an empty keep: a
     // device still behind after one lock for everyone must not lose the file it opens to one it never could. An update
-    // under the same lock keeps nothing
+    // under the same lock keeps nothing. stay: what is not deleted. Where the browser refuses the copy (a full device), the
+    // old version's own cache stays in its place, and the door opens that and deletes it when it would the keep (B534,
+    // the auditor's #330); where it refuses to say which lock a cache is under, none goes until the next version. So two
+    // can be here, under two locks: the lower is the one this device opened, since the door deletes it once a file under
+    // a later lock has opened
+    let stay = old.slice();
     try {
       const now = await lockIn(await caches.open(CACHE));
-      if (now !== null && !(await caches.has("door-keep") && await caches.match("bank.sealed", { cacheName: "door-keep" })))
-        for (const k of old.reverse()){ const c = await caches.open(k), g = await lockIn(c);
-          if (g !== null && g !== now){ await (await caches.open("door-keep")).put("bank.sealed", await c.match("bank.sealed")); break; } }
+      if (now !== null && !(await caches.has("door-keep") && await caches.match("bank.sealed", { cacheName: "door-keep" }))){
+        let low = null;
+        for (const k of old){ const c = await caches.open(k), g = await lockIn(c); if (g !== null && g !== now && (!low || g <= low.g)) low = { k, c, g }; }
+        if (low){ stay = [low.k]; await (await caches.open("door-keep")).put("bank.sealed", await low.c.match("bank.sealed")); }
+      }
+      stay = [];
     } catch(err){}
-    await Promise.all(old.map(k => caches.delete(k)));
+    await Promise.all(old.filter(k => !stay.includes(k)).map(k => caches.delete(k)));
   }).then(() => self.clients.claim()));
 });
 self.addEventListener("message", e => { if (e.data === "update-now") self.skipWaiting();

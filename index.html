@@ -382,8 +382,15 @@ const SYNCCORE = (function(){
   async function file(reload){
     try { var r = await fetch("bank.sealed", reload ? { cache: "reload" } : {}); if (!r.ok) return null; var u = new Uint8Array(await r.arrayBuffer()); return lockOf(u) >= 0 ? u : null; } catch(e){ return null; }
   }
-  async function kept(){ try { var c = await caches.open(KEEP), m = await c.match("bank.sealed"), u = m ? new Uint8Array(await m.arrayBuffer()) : null; return lockOf(u) >= 0 ? u : null; } catch(e){ return null; } }
-  function forget(){ try { caches.delete(KEEP); } catch(e){} try { localStorage.removeItem(AK); } catch(e){} }
+  async function kept(){ try { var c = await caches.open(KEEP), m = await c.match("bank.sealed"); if (!m) for (var k of (await older()).slice(0, 1)) m = await (await caches.open(k)).match("bank.sealed");
+    var u = m ? new Uint8Array(await m.arrayBuffer()) : null; return lockOf(u) >= 0 ? u : null; } catch(e){ return null; } }
+  // the old version's own cache, which the worker leaves where the browser refused it the copy in KEEP (sw.js, B534):
+  // those under a lock before this page's, the lowest first (the one this device opened: a later one opening deletes
+  // it). A single bank here is this version's, and is not looked into
+  async function older(){ var ks = (await caches.keys()).filter(function(k){ return /^bank-/.test(k); }), out = []; if (ks.length < 2) return out;
+    for (var k of ks){ var m = await (await caches.open(k)).match("bank.sealed"), u = m && new Uint8Array(await (await m.blob()).slice(0, 3).arrayBuffer()); if (u && u[0] === 1 && u[1] * 256 + u[2] < CONF.g) out.push({ k: k, g: u[1] * 256 + u[2] }); }
+    return out.sort(function(a, b){ return a.g - b.g; }).map(function(x){ return x.k; }); }
+  function forget(){ try { caches.delete(KEEP); older().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }, function(){}); } catch(e){} try { localStorage.removeItem(AK); } catch(e){} }
   async function open(u, key){
     var g = lockOf(u);
     return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.subarray(3, 15), additionalData: enc.encode("bank|1|" + g) }, await aes(key, "decrypt"), u.subarray(15)));
