@@ -845,7 +845,8 @@ const SYNCCORE = (function(){
   // secret is made anew once nobody has been here, or the page out of sight, for a while.
   //   The letters are a set of the server's, two minutes long, and an address may hold ten: so they are asked for while
   // someone is here, rest as dots when nobody is, and are given back when the code is read, the page is put out of sight
-  // or the bank opens.
+  // or the bank opens. A phone or a tablet out of sight keeps the set it shows for the rest of its two minutes, and asks
+  // for no other: the bank on its Home Screen may be waiting while its letters are typed into the bank in its browser (B791).
   //   Nothing is kept in the browser until a device has said yes.
   var LIFE = 120e3, STAMP = 150e3, TIRED = 300e3, ASLEEP = 36e5, OUT = 15e3;
   var KIND = (function(){ var u = navigator.userAgent || ""; return /iPhone|iPod|Android.*Mobile/.test(u) ? "p" : /iPad|Android/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "t" : "d"; })();
@@ -962,6 +963,9 @@ const SYNCCORE = (function(){
     p.ending = 1;
     pair({ op: "pair.collect", code: p.code, tok: p.tok }).then(function(r){
       if (L !== p || !on) return;
+      // looked at again after its end, and the question lost as the device wakes: the answer may be there, and the server
+      // keeps it two minutes longer, so it is asked for again rather than given back
+      if (!r && p.away && Date.now() < p.end + 110e3){ p.ending = 0; return; }
       if (r && r.s === 200 && typeof r.j.box === "string"){ L = null; boxIn(p, p.code, r.j.box); return; }
       if (r && r.s === 200 && r.j.st >= 1 && took !== "letters"){ p.end = Date.now(); p.ending = 0; taken("letters"); return; }
       L = null; give(p); if (took === "letters"){ took = ""; state(""); }
@@ -980,7 +984,7 @@ const SYNCCORE = (function(){
   ["pointermove", "pointerdown", "keydown", "touchstart"].forEach(function(k){ box.addEventListener(k, here, { capture: true, passive: true }); });
   document.addEventListener("visibilitychange", function(){
     if (!on) return; clearTimeout(hidT);
-    if (document.hidden){ hidAt = Date.now(); hidT = setTimeout(function(){ if (on && document.hidden && !took) rest(); }, OUT); return; }
+    if (document.hidden){ hidAt = Date.now(); if (L) L.away = 1; hidT = setTimeout(function(){ if (on && document.hidden && !took && !(FINGER && L)) rest(); }, OUT); return; }
     if (Q && Date.now() - hidAt > OUT) Q.tired = 1;
     there = Date.now(); if (L) tick(); else if (!took) letters(); look();
   });
